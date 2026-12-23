@@ -45,16 +45,32 @@ def inspect(stream):
         key = string()
         metadata[key] = value(number())
     names = set()
+    weights = {}
     for _ in range(count):
-        names.add(string())
-        read(8 * number() + 12)  # dimensions, type and offset
+        name = string()
+        names.add(name)
+        dims = number()
+        if not 1 <= dims <= 4:
+            raise ValueError("Bad tensor dimension count")
+        shape = tuple(number("Q") for _ in range(dims))
+        dtype = number()
+        read(8)
+        if name in HEADS or name == "token_embd.weight":
+            weights[name] = (shape, dtype)
     if len(names) != count:
         raise ValueError("Duplicate tensor names")
     block = metadata.get("zaya1.block_size")
     arch = metadata.get("general.architecture")
     missing = sorted(HEADS - names)
     print(f"{arch=} tensors={count} {block=} {missing=}")
-    return arch == "zaya1" and type(block) is int and 2 <= block <= 256 and not missing
+    for name, (shape, dtype) in sorted(weights.items()):
+        print(f"{name} {shape} GGML type {dtype}")
+    if arch != "zaya1" or block != 16 or missing or "token_embd.weight" not in weights:
+        return False
+    embedding = weights["token_embd.weight"][0]
+    return (len(embedding) == 2 and embedding[0] == 2048 and embedding[1] > 0
+            and weights["tidar_output.weight"][0] == embedding
+            and all(weights[f"markov_w{i}.weight"][0] == (256, embedding[1]) for i in (1, 2)))
 
 
 def main():

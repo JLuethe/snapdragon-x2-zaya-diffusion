@@ -1,0 +1,39 @@
+# Reproduce the CPU experiment
+
+Use Linux ARM64 with Git, CMake, a C++17 compiler, Python 3.12 and a recent huggingface_hub. Allow 55 GiB of scratch above the machine's storage reserve. Run the commands from the project root, one heavy job at a time. On the A16 use a power and temperature monitor, as described in [the lab plan](PLAN.md). These commands do not enforce the thermal limit themselves.
+
+## Build the pinned runtime
+
+The TiDAR code under test is an experimental llama.cpp pull request. The commands below isolate the checkout from any system runtime.
+
+```sh
+mkdir -p local models
+git init local/llama
+git -C local/llama fetch --depth=1 https://github.com/ggml-org/llama.cpp.git 2aefca1ff323eda6bf667344c5b63e90704ae706
+git -C local/llama checkout --detach FETCH_HEAD
+cmake -S local/llama -B build -DCMAKE_BUILD_TYPE=Release \
+  -DGGML_NATIVE=ON -DGGML_OPENMP=ON -DLLAMA_BUILD_TESTS=OFF \
+  -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=ON -DLLAMA_BUILD_UI=OFF
+cmake --build build --target llama-quantize llama-server -j 2
+build/bin/llama-server --help | grep tidar
+```
+
+## Build the GGUF
+
+Use a converter environment with the pinned checkout's conversion dependencies. The lab environment uses CPU PyTorch 2.11.0, Transformers 4.57.6, NumPy 2.2.6 and sentencepiece 0.2.3. The downloader needs Python 3.11+ and huggingface_hub. Use a separate environment for the downloader if needed.
+
+```sh
+python3 scripts/fetch.py
+PYTHON=python3 scripts/convert.sh
+```
+
+The downloader checks all 42 safetensors files against the pinned revision's SHA-256 metadata. Conversion writes a BF16 intermediate and requests Q4_K_M with a Q8_0 draft projection and F16 Markov matrices. The script reuses existing final filenames. Use a clean models directory when changing settings. Confirm the actual head types in the printed header and quantizer log.
+
+## Compare greedy completions
+
+```sh
+python3 -m unittest discover -s tests
+python3 scripts/compare.py models/ZAYA1.5-8B-Diffusion-TiDAR-Q4_K_M.gguf local/smoke
+```
+
+Choose a fresh output directory for each run. The driver starts one loopback server at a time. It uses raw completion prompts, temperature zero, four threads, one slot, a 4096-token context and no GPU layers. Each mode receives the same three prompts. Inspect the JSONL files for tokens, elapsed time, server timings and draft counts. The process fails on missing speculation, server errors, or a token or stop-reason mismatch against the ordinary run. Use `--full` for output boundaries, repetition and a longer context. The short checks diagnose correctness and cannot establish a general speedup.
