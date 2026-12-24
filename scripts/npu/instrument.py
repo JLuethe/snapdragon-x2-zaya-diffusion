@@ -42,7 +42,7 @@ inject(start, r"""
     int graph = ++sequence;
     FILE * trace = zaya_log();
     const char * target = getenv("ZAYA_ROUTE_GRAPH");
-    bool capture = getenv("ZAYA_DUMP") && (target ? graph == atoi(target) : graph <= 3);
+    bool capture = !getenv("ZAYA_STATE") && getenv("ZAYA_DUMP") && (target ? graph == atoi(target) : graph <= 3);
     int last = sched->n_splits ? sched->splits[sched->n_splits-1].i_end : 0;
     if (getenv("ZAYA_STRICT")) {
         for (int i = 0; i < sched->n_splits; i++) {
@@ -69,6 +69,20 @@ for prefix in ('host_read_pending |= ', ''):
            '                moved += ggml_nbytes(input);\n')
 inject('        if (!sched->callback_eval) {',r"""
         int64_t copied = ggml_time_us();
+        const char * state = getenv("ZAYA_STATE");
+        const bool inspect_state = state && (state[0] == 'a' ? (graph == 2 || graph == 8 || graph == 12)
+                                                              : (graph == 1 || graph == 4 || graph == 7));
+        if (inspect_state) {
+            // Input index storage can be reused later in the same graph.
+            ggml_backend_synchronize(split_backend);
+            for (int j = 0; j < split->graph.n_nodes; ++j) {
+                auto * t = split->graph.nodes[j];
+                if (t->op == GGML_OP_SET_ROWS &&
+                    (!strncmp(t->name, "cache_k_", 8) || !strncmp(t->name, "cache_v_", 8))) {
+                    zaya_dump(t->src[1], graph, -(split->i_start + j));
+                }
+            }
+        }
         if (capture && !target && split->i_end > last - 185 && !sched->callback_eval) {
             int first = 0;
             for (int j = 0; j < split->graph.n_nodes; ++j) {
@@ -89,6 +103,16 @@ inject('        // record the event of this split',r"""
             int64_t submitted = ggml_time_us();
             ggml_backend_synchronize(split_backend);
             int64_t done = ggml_time_us();
+            if (inspect_state) {
+                for (int j = 0; j < split->graph.n_nodes; ++j) {
+                    auto * t = split->graph.nodes[j];
+                    if (!zaya_compute(t) || strncmp(t->name, "cache_", 6) != 0 ||
+                        (t->op != GGML_OP_SET_ROWS && t->op != GGML_OP_CPY)) continue;
+                    bool kv = t->name[6] == 'k' || t->name[6] == 'v';
+                    int idx = split->i_start + j;
+                    zaya_dump(t, graph, idx, kv ? 48 * t->nb[1] : 0);
+                }
+            }
             if (capture && target) {
                 for (int j = 0; j < split->graph.n_nodes; ++j) {
                     auto * t = split->graph.nodes[j];

@@ -14,8 +14,9 @@ static bool zaya_compute(ggml_tensor * t) {
     return !ggml_is_view_op(t->op) && t->op != GGML_OP_NONE && (t->flags & GGML_TENSOR_FLAG_COMPUTE);
 }
 
-static void zaya_dump(ggml_tensor * t, int graph, int index) {
+static void zaya_dump(ggml_tensor * t, int graph, int index, size_t limit = 0) {
     size_t bytes = ggml_nbytes(t);
+    if (limit && bytes > limit) bytes = limit;
     if (bytes == 0 || bytes > (8u << 20)) return;
     std::vector<unsigned char> data(bytes);
     ggml_backend_tensor_get(t, data.data(), 0, bytes);

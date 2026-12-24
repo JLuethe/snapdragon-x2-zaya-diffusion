@@ -20,3 +20,12 @@ head = '''    if (!is_matmul_id && is_tiled && wtype == GGML_TYPE_Q6_K &&
     }
 '''
 Path('local/npu/lib/vocab.cpp').write_text(src.replace(anchor,head+anchor))
+# Match the single-row path only for the three input projections.
+qkv = '''    if (!is_matmul_id && is_tiled && ne00 == 2048 && m > 4 && m <= 24 &&
+        (ne01 == 1024 || ne01 == 256) &&
+        (strstr(src0->name, ".attn_q.weight") || strstr(src0->name, ".attn_k.weight") ||
+         strstr(src0->name, ".attn_v.weight"))) {
+        return false;
+    }
+'''
+Path('local/npu/lib/qkv.cpp').write_text('#include <string.h>\n'+src.replace(anchor,qkv+anchor))

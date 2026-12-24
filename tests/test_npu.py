@@ -194,3 +194,20 @@ class NpuEvidence(unittest.TestCase):
             self.assertEqual(row['ordinary_expert'], row['verify_expert'])
             self.assertIn(int(row['ordinary_expert']),range(16))
             self.assertEqual((row['ordinary_skip'],row['verify_skip']),('0','0'))
+
+    def test_persistent_state(self):
+        for filename in ('states.csv','states-qkv.csv'):
+            data=table(filename)
+            self.assertEqual(len(data),480)
+            self.assertEqual(len({(r['positions'],r['layer'],r['buffer']) for r in data}),480)
+            for r in data:
+                self.assertEqual(int(r['differing_elements'])==0,r['positions']=='29')
+                if r['buffer'] in ('r','s'):
+                    self.assertEqual(int(r['rollback']),{'29':0,'35':2,'39':4}[r['positions']])
+
+    def test_mapped_buffers(self):
+        data=json.loads((BASE/'mapping.json').read_text())
+        self.assertEqual((data['maps'],data['unmaps']),(11,10))
+        self.assertIn(1042284544,data['sizes_bytes'])
+        self.assertEqual(data['unmatched_pinned_bytes'],8347648)
+        self.assertFalse(any(data['refs'].values()))

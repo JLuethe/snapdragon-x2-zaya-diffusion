@@ -18,13 +18,13 @@ compile_plugin_unit() {
         -c "$1" -o "$out/$2.o"
 }
 # For incremental development reuse previously verified host objects.
-if [[ ${1:-} == --vector-only || ${1:-} == --vocab-only ]]; then
+if [[ ${1:-} == --vector-only || ${1:-} == --vocab-only || ${1:-} == --qkv-only ]]; then
     unit=${1#--}
     unit=${unit%-only}
     variants=("$unit")
     compile_plugin_unit "local/npu/lib/$unit.cpp" "$unit"
 elif (( $# == 0 )); then
-    variants=(standard queue experts vector vocab)
+    variants=(standard queue experts vector vocab qkv)
 else
     exit 2
 fi
@@ -43,7 +43,7 @@ for variant in "${variants[@]}"; do
     main=standard
     params=default
     if [[ $variant == queue ]]; then main=queue; fi
-    if [[ $variant == experts || $variant == vector || $variant == vocab ]]; then params=$variant; fi
+    if [[ $variant == experts || $variant == vector || $variant == vocab || $variant == qkv ]]; then params=$variant; fi
     mkdir -p "$out/$variant"
     c++ -shared "$out/$main.o" "$out/$params.o" "${common[@]}" local/hexagon/htp_iface_stub.o \
         -Lbuild/bin -lggml-base -ldl -pthread -o "$out/$variant/new.so"

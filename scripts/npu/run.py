@@ -78,6 +78,8 @@ def trial(args, out):
             variant='vector'
         if args.vocab:
             variant='vocab'
+        if args.qkv:
+            variant='qkv'
         plugin = ROOT/'local/npu/safe'/variant/'libggml-hexagon.so'
         for lib in (plugin, htp/'dsp/libggml-htp-v81.so',rpc/'libcdsprpc.so'):
             if not lib.is_file():
@@ -127,10 +129,15 @@ def trial(args, out):
         if args.trace:
             env.update(GGML_SCHED_DEBUG='2', GGML_HEXAGON_PROFILE='1', ZAYA_TRACE=str(out/'ops.tsv'))
             opts += ['--verbose']
-        if args.routes:
+        if args.maps:
+            env['GGML_HEXAGON_VERBOSE']='1'
+        if args.routes or args.state:
             routes=ROOT/'local/npu/routes-lib'
             env['LD_LIBRARY_PATH']=str(routes)+':'+env['LD_LIBRARY_PATH']
-            env['ZAYA_ROUTE_GRAPH']='12' if args.mode=='none' else '7'
+            if args.state:
+                env['ZAYA_STATE']='ar' if args.mode=='none' else 'tf'
+            else:
+                env['ZAYA_ROUTE_GRAPH']='12' if args.mode=='none' else '7'
             env['ZAYA_DUMP']=str(out)
         if args.capture:
             env['ZAYA_DUMP'] = str(out)
@@ -153,7 +160,7 @@ def trial(args, out):
     if args.serve:
         cmd[cmd.index('--port')+1] = '8080'
     if args.strict:
-        required = {(routes if args.routes else lib)/'libggml-base.so.1': b'ZAYA_ROUTE_GRAPH' if args.routes else b'NPU-only rejected direct'}
+        required = {(routes if (args.routes or args.state) else lib)/'libggml-base.so.1': b'ZAYA_STATE' if args.state else b'ZAYA_ROUTE_GRAPH' if args.routes else b'NPU-only rejected direct'}
         if args.layout:
             required[layout/'libllama.so.1'] = None
         if args.sampling:
@@ -189,7 +196,7 @@ def trial(args, out):
                     time.sleep(.2)
             else:
                 raise TimeoutError('server startup')
-            if (args.trace or args.strict) and str((routes if args.routes else lib)/'libggml-base.so.1') not in Path(f'/proc/{proc.pid}/maps').read_text():
+            if (args.trace or args.strict) and str((routes if (args.routes or args.state) else lib)/'libggml-base.so.1') not in Path(f'/proc/{proc.pid}/maps').read_text():
                 raise RuntimeError('missing instrumentation')
             if args.layout and str(layout/'libllama.so.1') not in Path(f'/proc/{proc.pid}/maps').read_text():
                 raise RuntimeError('missing layout build')
@@ -257,8 +264,15 @@ def main():
     p.add_argument('--raw-sequence',action='store_true',help='raw sequence prompt only, with optional DSP profiling')
     p.add_argument('--draft-max',type=int,choices=range(1,8),default=7)
     p.add_argument('--routes',action='store_true',help='capture the pinned raw sequence token 11 routing graph')
+    p.add_argument('--state',action='store_true',help='read persistent KV and recurrent buffers after completed graphs')
+    p.add_argument('--qkv',action='store_true',help='short HVX Q/K/V input projections only')
+    p.add_argument('--maps',action='store_true',help='collect private mapping events with a trace')
     a=p.parse_args()
-    if a.routes and not (a.raw_sequence and a.tokens==15 and a.target=='resident' and a.strict and
+    if a.maps and (not a.trace or a.target=='cpu' or a.serve):
+        p.error('mapping diagnostics require a traced device trial')
+    if a.state and a.routes:
+        p.error('select one diagnostic')
+    if (a.state or a.routes) and not (a.raw_sequence and a.tokens==15 and a.target=='resident' and a.strict and
                          a.sampling and a.layout and a.math=='fp16' and a.mode!='draft-tidar-sf' and
                          a.draft_max==7 and a.repeat==1 and a.ub==128 and a.trace):
         p.error('routes requires the pinned 15-token strict device sequence probe with tracing')
@@ -266,9 +280,9 @@ def main():
         p.error('draft size experiments require a standalone TiDAR trial')
     if a.raw_sequence and (a.width or a.incremental or a.raw or a.serve or a.margins or a.capture):
         p.error('raw sequence needs a standalone full-prompt trial')
-    if a.vector and a.vocab:
+    if sum((a.vector,a.vocab,a.qkv))>1:
         p.error('select one dispatch experiment')
-    if (a.vector or a.vocab) and (a.target!='resident' or a.experts or a.queue or a.serve or not a.strict or a.math!='fp16'):
+    if (a.vector or a.vocab or a.qkv) and (a.target!='resident' or a.experts or a.queue or a.serve or not a.strict or a.math!='fp16'):
         p.error('vector experiments need strict resident FP16 policy and a dedicated plugin')
     if a.incremental and (a.sampling or a.raw or a.serve or a.margins or a.capture or a.width):
         p.error('incremental diagnostics require host probabilities and full prompts')
@@ -295,11 +309,14 @@ def main():
         os.execv(sys.executable,[sys.executable,str(GUARD),'--monitor-memory','--stop-c','75','--growth-gib','1',
              '--seconds','7200','--','taskset','-c','0-3',sys.executable,'-c',
              'from scripts.npu.run import *; trial(argparse.Namespace(**json.loads(sys.argv[1])),None)',json.dumps(vars(a))])
+    refs=Path('/sys/module/fastrpc/refcnt')
+    if a.target!='cpu' and int(refs.read_text())!=0:
+        raise RuntimeError('FastRPC in use before trial')
     out=ROOT/'local/npu'/a.name
     out.mkdir(parents=True, exist_ok=False)
     (out/'config.json').write_text(json.dumps(vars(a),indent=2))
     # Only the guarded child runs the model.
-    cmd=[sys.executable,str(GUARD),'--monitor-memory','--stop-c','75','--growth-gib','3','--seconds','1800',
+    cmd=[sys.executable,str(GUARD),'--monitor-memory','--stop-c','75','--growth-gib','3','--seconds','120' if (a.state or a.maps or a.cca) else '1800',
          '--','taskset','-c',CORES[a.cores][0],sys.executable,'-c',
          'from scripts.npu.run import *; d=Path(sys.argv[1]); trial(argparse.Namespace(**json.loads((d/"config.json").read_text())),d)',str(out)]
     with (out/'guard.log').open('x') as log:
@@ -311,6 +328,11 @@ def main():
                 if 'NPU-only rejected' in line:
                     print(line.strip(),file=sys.stderr)
                     break
+    if a.target!='cpu':
+        remaining=int(refs.read_text())
+        (out/'refs.json').write_text(json.dumps(dict(before=0,after=remaining,exit_code=result.returncode)))
+        if remaining:
+            raise RuntimeError('FastRPC reference count changed. Stop device testing.')
     raise SystemExit(result.returncode)
 
 

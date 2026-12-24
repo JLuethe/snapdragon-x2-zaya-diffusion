@@ -83,3 +83,8 @@ python3 scripts/npu/recovery.py
 - [x] Test broad HVX preference, an isolated output-kernel change and a three-token draft limit. None resolved the sequence split at position 11. Keep the standard launcher and seven-token default.
 - [x] Compare the [discrete routing decisions](results/npu/routes.csv) on the row predicting sequence token 11. All 40 selected experts and skip decisions agreed.
 - [ ] Isolate differences in continuous scores, hidden values and prior state without changing fusion or output precision. The raw correctness gate remains open.
+
+## Short validation pass
+
+- [x] Check the [KV and recurrent state](NPU-COMPATIBILITY.md#persistent-attention-and-convolution-state) at positions 29, 35 and 39. Prefill endpoints match. Later differences start at layer zero. Preferring HVX for short Q/K/V projections alone did not correct token 11.
+- [x] Trace [logical FastRPC mappings](results/npu/mapping.json) during two uncached requests. The previously failing 1,042,284,544-byte mapping succeeded. All ten unpinned mappings showed corresponding unmap events. One pinned 8,347,648-byte allocation had no explicit unmap event. Module references returned to zero. The peak sum of logged live mappings was 7,170,121,728 bytes. This does not measure physical RAM or establish cleanup after abnormal exit.

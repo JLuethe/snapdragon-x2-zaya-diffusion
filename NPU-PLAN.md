@@ -142,3 +142,20 @@ python3 scripts/npu/run.py routing-none --target resident --layout --math fp16 -
 python3 scripts/npu/run.py routing-draft-tidar --target resident --layout --math fp16 --strict --sampling --trace --raw-sequence --tokens 15 --mode draft-tidar --routes
 python3 scripts/npu/routes.py
 ```
+
+## Short persistent-state and mapping checks
+
+Build the current plugins and the routes-only scheduler. The state capture mode samples a single sequence with a specific graph schedule and validates the resulting positions. The mapping trial uses two uncached requests. Each of these trials has a two-minute guard timeout. Stop after any error.
+
+```bash
+state_probe() {
+    python3 scripts/npu/run.py "$1" --target resident --layout --math fp16 --strict --sampling \
+        --trace --raw-sequence --tokens 15 --mode "$2" --state "${@:3}"
+}
+state_probe persistent-none none
+state_probe persistent-draft-tidar draft-tidar
+state_probe qkv-draft-tidar draft-tidar --qkv
+python3 scripts/npu/states.py
+python3 scripts/npu/run.py map-standard --maps --trace --target resident --layout --math fp16 --strict --sampling --cases sequence --width 8 --tokens 9 --repeat 2
+python3 scripts/npu/mapping.py
+```
