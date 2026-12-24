@@ -74,3 +74,60 @@ class NpuEvidence(unittest.TestCase):
             self.assertEqual(len(trial),int(record['requests']))
             self.assertEqual(sum(r['tokens']==ref[r['case']] for r in trial),int(record['matches']))
             self.assertTrue(all(r['timing']['cache_n']==0 for r in trial))
+
+
+    def test_raw_gate(self):
+        records=table('raw.csv')
+        self.assertEqual(len(records),84)
+        for prefix,expected in [('standard',[11,6,6]),('raw',[10,5,5])]:
+            for mode,count in zip(MODES,expected):
+                rs=[r for r in records if r['trial']==prefix+'-'+mode]
+                self.assertEqual(len(rs),14)
+                self.assertEqual(sum(r['first_delta_cpu']=='0' for r in rs),count)
+                if mode!='none':
+                    self.assertEqual(sum(r['first_delta_ordinary']=='0' for r in rs),6)
+                    self.assertEqual(sum(r['case']=='sequence' and r['first_delta_ordinary']=='11' for r in rs),5)
+
+    def test_prefix_measurements(self):
+        data=json.loads((BASE/'margins.json').read_text())
+        self.assertEqual(len(data),4)
+        for rows in data.values():
+            self.assertEqual(len(rows),5)
+            for row in rows:
+                self.assertEqual(row['selected'],row['top'][0][0])
+                self.assertAlmostEqual(row['gap'],row['top'][0][1]-row['top'][1][1])
+                self.assertGreaterEqual(row['gap'],0)
+        self.assertEqual(data['prefix-cpu'][0]['selected'],3729)
+        self.assertEqual(data['prefix-standard'][0]['selected'],236743)
+
+    def test_single_attempt_plugin_generation(self):
+        import subprocess
+        import sys
+        script=BASE.parents[1]/'scripts/npu/plugin.py'
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            source=root/'local/llama/ggml/src/ggml-hexagon/ggml-hexagon.cpp'
+            source.parent.mkdir(parents=True)
+            out=root/'local/npu/lib'
+            out.mkdir(parents=True)
+            source.write_text('''        int err = fastrpc_mmap(first);
+        if (err != 0) {
+            // retrying in 100ms
+            err = fastrpc_mmap(second);
+        }
+        if (err != 0) {
+            log("buffer mapping failed :");
+            throw error;
+        }
+        err = dspqueue_write(first);
+        err = dspqueue_write(second);
+        err = dspqueue_read(response);
+''')
+            subprocess.run([sys.executable,str(script)],cwd=root,check=True)
+            for file in ('standard.cpp','queue.cpp'):
+                code=(out/file).read_text()
+                self.assertEqual(code.count('fastrpc_mmap('),1)
+                self.assertIn('fastrpc_mmap(first)',code)
+                self.assertIn('throw error',code)
+                self.assertIn('ZAYA single-attempt buffer mapping failed',code)
+                self.assertNotIn('retrying',code)

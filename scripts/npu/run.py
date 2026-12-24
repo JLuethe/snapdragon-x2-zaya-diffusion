@@ -66,10 +66,14 @@ def trial(args, out):
     if device:
         htp = ROOT/'local/hexagon'
         rpc = Path(env.get('FASTRPC_LIB', ROOT.parent/'X2-NVIDIA-Nemotron-Labs-Dory2.0/.local/v04/rpc-lib')).resolve()
-        for lib in (htp/'libggml-hexagon.so', htp/'dsp/libggml-htp-v81.so',rpc/'libcdsprpc.so'):
+        variant = 'experts' if args.experts else ('queue' if args.queue else 'standard')
+        plugin = ROOT/'local/npu/safe'/variant/'libggml-hexagon.so'
+        for lib in (plugin, htp/'dsp/libggml-htp-v81.so',rpc/'libcdsprpc.so'):
             if not lib.is_file():
                 raise FileNotFoundError(lib)
-        env.update(GGML_BACKEND_PATH=str(htp/'libggml-hexagon.so'), ADSP_LIBRARY_PATH=str(htp/'dsp'),
+        if b'ZAYA single-attempt buffer mapping failed' not in plugin.read_bytes():
+            raise RuntimeError('Rebuild the single-attempt FastRPC plugin before using HTP0')
+        env.update(GGML_BACKEND_PATH=str(plugin), ADSP_LIBRARY_PATH=str(htp/'dsp'),
                    GGML_HEXAGON_HOSTBUF='0', LD_LIBRARY_PATH=f"{htp}/dsp:{rpc}:{ROOT}/build/bin")
     for key in ('MM_SELECT','MM_FWHT','OPLOWER','OPFUSION','FA_SELECT'):
         env.pop('GGML_HEXAGON_'+key,None)
@@ -114,13 +118,9 @@ def trial(args, out):
             opts += ['--verbose']
         if args.capture:
             env['ZAYA_DUMP'] = str(out)
-    if args.experts:
-        env["GGML_BACKEND_PATH"]=str(ROOT/"local/npu/experts/libggml-hexagon.so")
-    if args.queue:
-        env['GGML_BACKEND_PATH']=str(lib/'libggml-hexagon.so')
     if args.layout:
         # The model library is shadowed for this process only.
-        layout = ROOT/"local/npu"/("legacy" if args.legacy else "layout")
+        layout = ROOT/"local/npu"/("legacy" if args.legacy else ("cca" if args.cca else "layout"))
         if not (layout/"libllama.so.1").is_file():
             raise FileNotFoundError(layout)
         env["LD_LIBRARY_PATH"] = str(layout)+":"+env.get("LD_LIBRARY_PATH",str(ROOT/"build/bin"))
@@ -226,7 +226,10 @@ def main():
     p.add_argument('--checkpoints-off',action='store_true')
     p.add_argument('--raw',action='store_true',help='run all 14 raw cases from compare.py')
     p.add_argument('--margins',action='store_true',help='diagnostic host top-5 at forced raw prefixes')
+    p.add_argument('--cca',action='store_true',help='diagnostic single-step CCA variant')
     a=p.parse_args()
+    if a.cca and (not a.layout or a.legacy or a.serve):
+        p.error('--cca needs --layout and a standalone trial')
     if a.margins and (a.sampling or a.raw or a.serve or a.mode!='none'):
         p.error('margin replay needs ordinary mode and host probability diagnostics')
     if a.raw and (a.width or a.capture or a.trace or a.serve):

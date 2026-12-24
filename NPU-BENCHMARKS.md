@@ -1,5 +1,7 @@
 # A16 measurement record
 
+**Device testing paused.** See the [FastRPC mapping failure and memory-pressure stop](NPU-BLOCKERS.md#hardware-stop-on-23-december-2026). Measurements predate the single-attempt host build.
+
 Snapdragon X2 Elite Extreme, Linux ARM64, 48 GB shared memory. The earlier [projection-only results](results/hexagon-timing) and [consistency suite](results/hexagon-consistent) are preserved separately. These are exploratory Q4_K_M measurements. The 12 performance cores remain the fastest tested configuration.
 
 ## Matched chat requests
@@ -38,3 +40,16 @@ Totals for eight prompt IDs and nine generated IDs. Scheduler debug level 2, DSP
 [Hardware records](results/npu/profiles.json) separate positive-cycle events, OPBATCH totals, successful queue calls and nonzero poll returns. HMX kernels can also use HVX workers. Only explicit kernel prefixes are attributed. Logical input bytes count scheduled copies, excluding hidden DMA and weight traffic. Preparation includes waits. Queue reads can include device execution. Busy-poll logging itself adds overhead. Queue calls are a partial FastRPC measurement. Transport-only cost, true DRAM bandwidth, whole-system RAM and energy per token remain unmeasured. Linux server VmHWM excludes device allocations.
 
 In the single-forward probe all 480 expert operations changed from HMX to HVX with the alternate policy. Summed expert time was 381.86 ms in the queue-instrumented control and 239.68 ms in the expert run without queue logging. The separate unprofiled trials above are the cleaner comparison.
+
+## Raw completion regression gate
+
+[All 84 comparisons](results/npu/raw.csv) use the same 14 requests as the existing raw suite, including repeated output limits on one prompt. Zero means identical IDs and stop reason. A positive number is the first differing token, counted from one. The final two columns compare to the fresh four-core CPU and to ordinary decoding under the same device policy.
+
+| Runtime | Ordinary vs CPU | Two-forward vs CPU | Single-forward vs CPU | Each TiDAR vs own ordinary |
+|---|---:|---:|---:|---:|
+| Standard solver, standard-* | 11/14 | 6/14 | 6/14 | 6/14 |
+| Experimental solver, raw-* | 10/14 | 5/14 | 5/14 | 6/14 |
+
+Both sides used 128-token microbatches, context checkpoints disabled, four cores, greedy requests and the original weights. CPU sampled on the host. Strict device trials used backend selection. The reference itself matched 11/14 archived CPU outputs. The archive used different server settings. These comparisons test exact reproducibility, not answer quality.
+
+Standard ordinary diverged on JSON at token 4, repetition at 6 and the long prompt at 2. The alternate solver also diverged on prose at 1. Both TiDAR modes differed from ordinary at token 11 for five limits of the sequence prompt. These five are one shared failure boundary. The short chat benchmark misses it. Neither solver passes the raw gate.

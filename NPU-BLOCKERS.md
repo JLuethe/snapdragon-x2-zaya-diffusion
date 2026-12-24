@@ -6,3 +6,13 @@
 4. **Proof boundary.** Strict graph and sampler checks cover scheduled computation and ordinary backend selection. Inspect candidate handling, direct host loops and CPU library calls separately. Host code still compares IDs and orchestrates verification. Record per-request proof for other graph shapes. Avoid claims about all requests.
 5. **Performance.** Small MoE batches are expensive on HMX. The experimental vector preference reduces their measured cost. Control queue instrumentation in the next matched profile. Investigate the large first ordinary decode submission, memory remapping and context-specific overhead. Add counters before changing memory policy.
 6. **Safety and telemetry.** The full CPU trial stopped at 76 °C with a 75 °C limit. Its five completed requests remain local. Do not automatically repeat. Keep AC, memory pressure monitoring, storage reserve and thermal protection in force. No kernel, firmware or host-wide performance settings changed. No reliable energy or physical bandwidth data is available.
+
+## Hardware stop on 23 December 2026
+
+A new single-step convolution experiment stopped during initialization. FastRPC could not map a 1,042,284,544-byte buffer. The kernel reported the matching mapping failure. The host library threw and the server exited with SIGABRT. There were zero profiled DSP operations and no output tokens for this trial. Sampled peak was 55.4 °C. The FastRPC module reference count returned to zero. No system settings changed and no further DSP launch was attempted.
+
+The pinned backend itself attempted the same mapping a second time after 100 ms. The [isolated generator](scripts/npu/plugin.py) removes that branch. The standard, queue and expert ARM64 plugins compiled with one mapping call each. The experimental launcher checks a marker and rejects the older binaries. These rebuilt plugins have not run on hardware. This change prevents an automatic retry. The original mapping failure remains unresolved. The historical CPU and projection-only installations are untouched.
+
+The immediately preceding negative sampler test deliberately caused exit 78. A connection to the subsequent mapping failure is unproven. Inspect device address-space usage, PRIME mapping lifetime, session teardown after early exit and allocation history before resuming. Start with an isolated small-buffer diagnostic when hardware work resumes. A zero module reference count cannot exclude stale resources.
+
+A separate CPU full-model comparison was stopped on memory pressure at 10.57% before generation. It was not repeated. The independent small CPU graph matched all 5,120 synthetic outputs. Do not infer model-level accuracy, DSP support or timing from the synthetic test.

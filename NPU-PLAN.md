@@ -1,5 +1,7 @@
 # Primary objective — all ZAYA neural computation on Hexagon v81
 
+**Device testing paused.** See the [FastRPC mapping failure and memory-pressure stop](NPU-BLOCKERS.md#hardware-stop-on-23-december-2026). Measurements predate the single-attempt host build.
+
 The target is correct autoregressive and TiDAR inference on the Snapdragon X2 Elite Extreme, with Oryon handling tokenization, API service and orchestration. The [checklist](NPU-PROGRESS.md) tracks evidence. Read the [architecture](NPU-ARCHITECTURE.md), [operation matrix](NPU-COMPATIBILITY.md), [measurements](NPU-BENCHMARKS.md) and [open issues](NPU-BLOCKERS.md) together.
 
 ## Acceptance gates
@@ -22,7 +24,6 @@ guard_build() {
 }
 guard_build scripts/npu/build.sh
 guard_build python3 scripts/npu/layout.py
-guard_build scripts/npu/experts.sh
 # Optional historical control with the original rollback slots
 guard_build python3 scripts/npu/layout.py --legacy
 ```
@@ -76,3 +77,22 @@ python3 scripts/npu/run.py reject --target block --strict --layout --math fp16 -
 ```
 
 Run `python3 scripts/npu/accuracy.py` and `python3 scripts/npu/evidence.py` from the repository root to regenerate the summaries from the named local trials. Review changes before publishing. Run `python3 -m unittest discover -s tests` for offline checks. Keep diagnostic binaries and private logs under ignored local/npu. Removing the isolated build from the library path restores the original runtime.
+
+After the fresh raw CPU run, collect fixed-history comparisons. The second smoke test deliberately requests pre-sampling probabilities. It expects server termination with status 78 and must be run without other clients.
+
+```bash
+scripts/npu/replay.sh prefix
+python3 scripts/npu/accuracy.py --margins prefix-cpu prefix-standard prefix-experts prefix-f32
+python3 scripts/npu/smoke.py none --reject-sampling
+```
+
+## Offline convolution control
+
+The [hardware stop](NPU-BLOCKERS.md#hardware-stop-on-23-december-2026) occurred before the experimental CCA graph ran. Only the synthetic control has passed for this variant. It links the CPU backend directly, needs no weights and never opens a DSP session. Use the build guard defined above.
+
+```bash
+guard_build python3 scripts/npu/layout.py --cca
+guard_build c++ -O2 -std=c++17 -Ilocal/llama/ggml/include scripts/npu/check-cca.cpp \
+    -Lbuild/bin -lggml-cpu -lggml-base -Wl,-rpath,"$PWD/build/bin" -o local/npu/check-cca
+guard_build local/npu/check-cca
+```

@@ -15,6 +15,7 @@
 - [x] Confirm selected weight families with timed events at 1, 4, 10, 20 and 40 blocks. Check widths 1, 7, 8, 16 and 24 in one block.
 - [x] Move tied embedding, vocabulary projection, both Markov tables, rollback slot generation and greedy selection onto HTP0 in the profiled paths.
 - [x] Test strict refusal with CPU embedding. Test the public launcher on nine tokens in each mode. Match the three fixed chat cases.
+- [x] Compare the 14 raw requests in three modes with both solver policies and a fresh CPU control. Publish every first difference.
 - [ ] Resolve raw completion differences with forced-prefix logits and top-two margins. Verify full-length rollback, multi-microbatch prompts, long generation and EOS boundaries.
 - [ ] Establish all-layer numerical correctness across the suite and independent zero CPU model-compute evidence. These gates remain open.
 
@@ -33,3 +34,11 @@
 
 - [x] Publish reproducible scripts, guard instructions, aggregate measurements, regression tests and limitations. Keep SDK files, model binaries, credentials and private logs out of version control.
 - [ ] Promote a configuration only after its accuracy, host audit and repeated timing gates pass.
+
+## Most recent checkpoint
+
+- [x] Obtain top-five scores on the same forced prefixes. Reproduce the sequence ranking reversal between incremental decode and batched evaluation.
+- [x] Confirm that requesting pre-sampling probabilities triggers the strict sampler refusal and exit 78.
+- [x] Identify the two-tap CCA projection as a hot single-token path. Prototype a batched view of both taps. Verify the indexing independently on CPU.
+- [x] Investigate the [FastRPC mapping stop](NPU-BLOCKERS.md#hardware-stop-on-23-december-2026) and compile single-attempt host plugins. No further DSP run.
+- [ ] Resolve mapping lifetime and memory pressure. Validate the rebuilt host libraries, then measure CCA on device only after safety checks. Capture matched incremental states for the raw boundaries before promoting any experimental dispatch.

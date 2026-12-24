@@ -6,10 +6,14 @@ import subprocess
 import argparse
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--legacy',action='store_true',help='retain CPU ARANGE for diagnosis')
-legacy=parser.parse_args().legacy
+parser.add_argument('--cca',action='store_true',help='batch two single-step convolution taps')
+args=parser.parse_args()
+legacy=args.legacy
+if legacy and args.cca:
+    parser.error('select one diagnostic')
 obj=Path('build/src/CMakeFiles/llama.dir')
 src=Path('local/llama/src/models/zaya1.cpp').resolve()
-out=Path('local/npu/legacy' if legacy else 'local/npu/layout').resolve()
+out=Path('local/npu/legacy' if legacy else ('local/npu/cca' if args.cca else 'local/npu/layout')).resolve()
 out.mkdir(exist_ok=True)
 unity, = [p for p in (obj/'Unity').glob('*.cxx') if str(src) in p.read_text()]
 original='    y = ggml_add(ctx, ggml_permute(ctx, y, 0, 2, 1, 3), ggml_reshape_2d(ctx, b, n_embd_head, n_group));'
@@ -20,7 +24,12 @@ new='''    y = ggml_permute(ctx, y, 0, 2, 1, 3);
         y = ggml_cont(ctx, y);
     }
     y = ggml_add(ctx, y, ggml_reshape_2d(ctx, b, n_embd_head, n_group));'''
-(out/'zaya1.cpp').write_text(src.read_text().replace(original,new))
+code=src.read_text().replace(original,new)
+if args.cca:
+    anchor='    GGML_ASSERT(w->ne[3] == 2);'
+    assert code.count(anchor)==1
+    code=code.replace(anchor,anchor+'\n'+Path('scripts/npu/cca.inc').read_text())
+(out/'zaya1.cpp').write_text(code)
 (out/'unit.cpp').write_text(unity.read_text().replace(str(src),str(out/'zaya1.cpp')))
 flags = [f for line in (obj/'flags.make').read_text().splitlines() if line.startswith('CXX_')
          for f in shlex.split(line.split('=',1)[1])]

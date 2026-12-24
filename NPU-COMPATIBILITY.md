@@ -37,3 +37,17 @@ An eight-token prefix and the following decode step were replayed at the final b
 | [FP16 HMX with HVX](results/npu/fp16.csv) | .00391 | .00703 | .01270 | .00478 |
 
 The table uses prefill. FP16-policy decode block and logit errors were .02012 and .01584. The final projection in this isolation experiment was on CPU. Matching tokens allow further tests, while nonzero errors still matter. The captures compare operation, name, type, shape and occurrence, using each tensor's own strides. They record alignment modulo 128 and finite checks. Only written KV rows are scored. Each file contains 202 matched rows including context around the layer. Capture breaks fusion, so timing and ordinary graph placement come from separate runs.
+
+## Fixed-history replay
+
+[Top five log probabilities](results/npu/margins.json) were collected with diagnostic host probability readout. This deliberately disables device sampling. Each request tokenizes the original prompt and appends the fresh CPU tokens before a selected position. The complete history is evaluated as a new prompt. This controls token history but changes batching and cache construction. It does not recreate the original verification graph.
+
+| Boundary | CPU top ID / gap | Standard device | Expert policy | Disable F32 lowering |
+|---|---:|---:|---:|---:|
+| Sequence 11 | 3729 / .0811 | 236743 / .0967 | 236743 / .0967 | 236743 / .1177 |
+| JSON 4 | 182880 / .6429 | 239219 / .3121 | 239219 / .3121 | 239219 / .3616 |
+| Prose 1 | 136189 / .1745 | 136189 / .0499 | 70525 / .0267 | 136189 / .0247 |
+| Repetition 6 | 35651 / .4593 | 36116 / .7260 | 36116 / .7260 | 36116 / .7637 |
+| Long 5 | 69144 / .0024 | 69144 / .1047 | 95830 / .0216 | 69144 / .0731 |
+
+Gap is the first minus second log probability. On the sequence boundary CPU and device reverse the same two candidates. Ordinary incremental device decoding chose 3729. Both TiDAR paths and batched device replay chose 236743. This narrows the investigation to shape and state sensitivity. Disabling internal F32-to-F16 lowering alone did not restore the CPU choice. The CPU long replay itself changed from incremental ID 234568 to 69144. Standard ordinary first diverged on that input at token 2, earlier than this probe. A direct capture of the incremental token-2 state is still needed.

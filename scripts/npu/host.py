@@ -27,19 +27,3 @@ cmd[cmd.index('-o')+1] = str(out/'common.so')
 cmd[cmd.index('CMakeFiles/llama-common.dir/sampling.cpp.o')] = str(out/'sampling.o')
 subprocess.run(cmd,cwd='build/common',check=True)
 (out/'common.so').replace(out/'libllama-common.so.1')
-
-src = Path('local/llama/ggml/src/ggml-hexagon/ggml-hexagon.cpp')
-lines = []
-count = 0
-for line in src.read_text().splitlines(True):
-    if 'err = dspqueue_read(' in line or 'err = dspqueue_write(' in line:
-        kind = 'read' if 'dspqueue_read(' in line else 'write'
-        assert line.rstrip().endswith(');')
-        lines.append('const auto zaya_begin = ggml_time_us();\n')
-        lines.append(line)
-        lines.append('fprintf(stderr, "ZAYA_QUEUE '+kind+' %lld %d\\n", (long long)(ggml_time_us()-zaya_begin), err);\n')
-        count += 1
-    else:
-        lines.append(line)
-assert count == 3
-(out/'queue.cpp').write_text(''.join(lines))

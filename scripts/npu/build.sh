@@ -16,14 +16,4 @@ c++ -std=gnu++17 -fopenmp -O3 -fPIC -fvisibility=hidden -DNDEBUG -DGGML_BUILD -D
     -o local/npu/lib/new.so
 mv local/npu/lib/new.so local/npu/lib/libggml-base.so.1
 python3 scripts/npu/host.py
-inc=${HEXAGON_SDK_ROOT:-$HOME/Code/qvac-a16/hexagon-sdk}/incs
-htp=$src/src/ggml-hexagon
-files=()
-for file in "$htp"/*.cpp; do
-    [[ $file == */ggml-hexagon.cpp ]] || files+=("$file")
-done
-c++ -O2 -DNDEBUG -std=c++17 -fPIC -shared -DGGML_BACKEND_DL -DGGML_BACKEND_BUILD \
-    -I"$src/include" -I"$src/src" -I"$htp" -I"$htp/htp" -Ilocal/hexagon/dsp -I"$inc" -I"$inc/stddef" \
-    local/npu/lib/queue.cpp "${files[@]}" local/hexagon/htp_iface_stub.o -Lbuild/bin -lggml-base -ldl -pthread \
-    -o local/npu/lib/queue.so
-mv local/npu/lib/queue.so local/npu/lib/libggml-hexagon.so
+scripts/npu/plugins.sh

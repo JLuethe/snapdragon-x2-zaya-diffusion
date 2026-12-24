@@ -24,3 +24,7 @@ The optional [expert policy](scripts/npu/experts.py) checks the pinned top-1 sha
 The instrumented library checks active non-view nodes before submitting any split and again at direct asynchronous dispatch. A CPU compute node fails the graph. The common sampler exits with code 78 if device selection is absent. The launcher checks the loaded library paths and guard markers, fixes HTP0 settings and keeps the server on loopback. Use greedy requests without grammar, tools or probability outputs. An unsupported request can stop this experimental server. Only the measured greedy paths are covered.
 
 The guard cannot see independent arithmetic outside ggml or prove what a plugin did internally. Host synchronization, candidate bookkeeping, control decisions and transfers remain. Each new graph family needs scheduler and hardware evidence before its coverage is accepted.
+
+## Single-token convolution prototype
+
+The ordinary probe reported 640 HVX flat F32 × F16 matrix products in 47.57 ms. These correspond to two grouped convolution taps per layer over eight incremental steps. The [optional CCA unit](scripts/npu/cca.inc) views the two adjacent input columns and weight banks as 20 independent groups of width 128. One batched multiply produces two sets of ten results. The original order of addition and bias is preserved. No weights are rewritten. Only contiguous single-sequence single-step inputs take this path. It is excluded from the public launcher pending hardware validation.

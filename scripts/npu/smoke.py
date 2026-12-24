@@ -1,6 +1,7 @@
 """Exercise the public guarded launcher, then stop only its own process."""
 import argparse
 import json
+import http.client
 import os
 from pathlib import Path
 import socket
@@ -13,7 +14,9 @@ from run import ROOT, request
 os.chdir(ROOT)
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('mode',choices=['none','draft-tidar','draft-tidar-sf'])
-mode=p.parse_args().mode
+p.add_argument('--reject-sampling',action='store_true',help='ask for pre-sampling logits and expect refusal')
+args=p.parse_args()
+mode=args.mode
 with socket.socket() as s:
     s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
     s.bind(('127.0.0.1',8080))
@@ -40,14 +43,28 @@ try:
         time.sleep(.2)
     else:
         raise TimeoutError('server startup')
-    result=request(url,pid,ids,len(expected))
-    if result['tokens']!=expected:
-        raise ValueError(result['tokens'])
-    print(mode,'matched',len(expected),'tokens')
-    if proc.poll() is None:
-        os.kill(pid,15)
-        if proc.wait(timeout=20) != 0:
-            raise RuntimeError("server shutdown")
+    if args.reject_sampling:
+        payload=dict(prompt=ids,n_predict=1,n_probs=3,post_sampling_probs=False,temperature=0)
+        req=urllib.request.Request(url+'/completion',json.dumps(payload).encode(),{'Content-Type':'application/json'})
+        try:
+            with urllib.request.urlopen(req,timeout=30) as response:
+                response.read()
+        except (http.client.RemoteDisconnected, ConnectionResetError):
+            pass
+        else:
+            raise RuntimeError('unexpected response to host probability request')
+        if proc.wait(timeout=20)!=78:
+            raise RuntimeError('expected sampler refusal with status 78')
+        print('Host sampler refused')
+    else:
+        result=request(url,pid,ids,len(expected))
+        if result['tokens']!=expected:
+            raise ValueError(result['tokens'])
+        print(mode,'matched',len(expected),'tokens')
+        if proc.poll() is None:
+            os.kill(pid,15)
+            if proc.wait(timeout=20) != 0:
+                raise RuntimeError("server shutdown")
 finally:
     if proc.poll() is None:
         proc.terminate()
