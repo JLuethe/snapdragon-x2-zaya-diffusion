@@ -6,6 +6,12 @@ Can a Snapdragon X2 Elite Extreme finish a coding request faster by drafting and
 
 **[First CPU results](results/README.md) • 23 December 2026** — The ARM64 server runs all three modes. On four lower-frequency cores, ordinary decoding reached 37.1–37.5 tokens/s on three short chat prompts. Both TiDAR modes matched those outputs and ran slower. Three raw completion cases diverged, so the GGUF remains local pending investigation.
 
+## How ZAYA runs on Snapdragon
+
+[![Pip the dragon introduces ZAYA’s token drafting, ARM64 conversion, four-core CPU results and next experiments.](graphics/zaya-on-snapdragon.png)](graphics/zaya-on-snapdragon.png)
+
+[Full-size infographic](graphics/zaya-on-snapdragon.png) · [Printable PDF](graphics/zaya-on-snapdragon.pdf) · [Editable SVG](graphics/zaya-on-snapdragon.svg) · [Pip, our project mascot](graphics/pip.png)
+
 ## Run on the prepared A16
 
 From this checkout, run `./run-zaya` and open [the local server](http://127.0.0.1:8080). The launcher uses the sibling HexEngine lab guard, requires AC power and stops after two hours or at the thermal cutoff. Stop it earlier with Ctrl+C. To test speculation, use `./run-zaya draft-tidar` or `./run-zaya draft-tidar-sf` instead. New checkouts need the [build and conversion steps](REPRODUCE.md).
