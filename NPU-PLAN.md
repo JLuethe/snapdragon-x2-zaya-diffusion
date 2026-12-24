@@ -1,5 +1,7 @@
 # Primary objective — all ZAYA neural computation on Hexagon v81
 
+[Numerical correctness plan and acceptance criteria](NPU-CORRECTNESS.md)
+
 The rebuilt single-attempt plugins passed [five post-reboot probes](NPU-PROGRESS.md#post-reboot-validation). The original mapping failure remains unexplained. Throughput measurements predate the rebuild.
 
 The target is correct autoregressive and TiDAR inference on the Snapdragon X2 Elite Extreme, with Oryon handling tokenization, API service and orchestration. The [checklist](NPU-PROGRESS.md) tracks evidence. Read the [architecture](NPU-ARCHITECTURE.md), [operation matrix](NPU-COMPATIBILITY.md), [measurements](NPU-BENCHMARKS.md) and [open issues](NPU-BLOCKERS.md) together.

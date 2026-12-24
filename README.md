@@ -20,7 +20,7 @@ Pip’s story takes a turn at “a”. ZAYA keeps three guesses, adds “two” 
 
 ## Primary engineering goal — ZAYA on Hexagon v81
 
-[Plan and build](NPU-PLAN.md) · [Checklist](NPU-PROGRESS.md) · [Execution design](NPU-ARCHITECTURE.md) · [Compatibility](NPU-COMPATIBILITY.md) · [Measurements](NPU-BENCHMARKS.md) · [Blockers](NPU-BLOCKERS.md)
+[Plan and build](NPU-PLAN.md) · [Correctness plan](NPU-CORRECTNESS.md) · [Checklist](NPU-PROGRESS.md) · [Execution design](NPU-ARCHITECTURE.md) · [Compatibility](NPU-COMPATIBILITY.md) · [Measurements](NPU-BENCHMARKS.md) · [Blockers](NPU-BLOCKERS.md)
 
 ### Snapdragon X2 NPU results · 23 December 2026
 
