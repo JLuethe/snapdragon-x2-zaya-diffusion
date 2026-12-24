@@ -1,5 +1,11 @@
 # Open engineering issues
 
+## Fused projection control
+
+The standard single-attempt control failed to map 966,787,072 bytes during startup. Kernel and host logs agree. The server aborted before any timed DSP operation or response. FastRPC references returned to zero. The guard recorded 54.3 °C peak in 10.21 seconds. A previous [successful run](results/npu/mapping.json) mapped this size three times. The cause remains open. Hardware trials stopped without retry. A separately authorized smaller packing experiment is available in the [fused validation plan](NPU-FUSED.md).
+
+## Existing issues
+
 1. **Raw output agreement.** Short chat probes pass. Raw greedy sequences can diverge. Force the same token history on CPU and HTP0 and capture logit margins immediately before each first mismatch. Compare single-token and batched verification with identical state. Separate first differing router ID, CCA state, KV row and vocabulary ranking. Check exact EOS and prefix-length cases before optimizing further.
 2. **Arithmetic.** The first major one-block error occurs in W8A8 on the Q6_K value projection. Removing FWHT improves V but leaves the attention projection wrong. The selected FP16 policy avoids the large error. Reproduce with isolated Q6_K and Q4_K matrices and check packing, row alignment, scale interpretation and accumulation. The precise underlying kernel defect is unproven.
 3. **Rollback.** Legacy CPU ARANGE and repeated token 38 disappear together after the device scan change. Inspect index and saved-state contents at partial rejection boundaries. Test each accepted prefix length 0–7, including context rollover.

@@ -1,5 +1,13 @@
 # Engineering checklist
 
+## [Fused QKV precision experiment](NPU-FUSED.md)
+
+- [x] Replace full decoded matrices and products with 720 KiB of tiled VTCM scratch.
+- [x] Verify nine isolated layer-zero projections and inspect all 120 weight layouts.
+- [x] Build opt-in staged dispatch and compare the scorer against archived failures.
+- [ ] Recover a clean full-model control and validate live layer zero.
+- [ ] Gate 4, 10, 20 and 40 layers on device profiles and raw predictions in each mode.
+
 ## Baseline and attribution
 
 - [x] Preserve CPU and projection-only commands and their prior results. Validate the original hybrid consistency suite.

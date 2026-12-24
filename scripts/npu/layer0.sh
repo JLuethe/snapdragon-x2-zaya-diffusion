@@ -22,7 +22,13 @@ grep -aq 'ZAYA single-attempt buffer mapping failed' "$plugin"
 rpc=${FASTRPC_LIB:-$PWD/../X2-NVIDIA-Nemotron-Labs-Dory2.0/.local/v04/rpc-lib}
 dsp=$PWD/local/hexagon/dsp
 if [[ -n ${3:-} ]]; then
-    [[ ( $mode == pipeline || $mode == held ) && $3 == local/npu/pairwise.* && $3 != */../* ]]
+    if [[ $mode == hmx && $3 == local/npu/fused.* && $3 != */../* ]]; then
+        (cd "$3" && sha256sum -c build.sha256)
+        plugin=$PWD/$3/libggml-hexagon.so
+        grep -aq 'ZAYA single-attempt buffer mapping failed' "$plugin"
+    else
+        [[ ( $mode == pipeline || $mode == held ) && $3 == local/npu/pairwise.* && $3 != */../* ]]
+    fi
     dsp=$PWD/$3
 fi
 [[ -f "$rpc/libcdsprpc.so" && -f "$dsp/libggml-htp-v81.so" ]]
@@ -33,13 +39,17 @@ sha256sum "$ref/replay" "$dsp/libggml-htp-v81.so" "$plugin" >"$out/build.sha256"
 status=0
 "${guard[@]}" env -i HOME="$HOME" PATH="$PATH" ADSP_LIBRARY_PATH="$dsp" \
     LD_LIBRARY_PATH="$PWD/local/npu/lib:$dsp:$rpc:$PWD/build/bin" GGML_HEXAGON_HOSTBUF=0 \
-    GGML_HEXAGON_OPLOWER=0 GGML_HEXAGON_OPFUSION=0 GGML_HEXAGON_MM_SELECT="$mm" \
+    GGML_HEXAGON_OPLOWER=0 GGML_HEXAGON_OPFUSION=0 ZAYA_FUSED_LAYERS=1 GGML_HEXAGON_MM_SELECT="$mm" \
     GGML_HEXAGON_VERBOSE=1 GGML_HEXAGON_PROFILE=1 ZAYA_STRICT=1 \
     "$ref/replay" "$mode" "$plugin" "$model" "$out" "$ref" >"$out/run.log" 2>&1 || status=$?
 [[ $(cat /sys/module/fastrpc/refcnt) == 0 ]] || exit 9
 if ((status)); then tail -6 "$out/run.log"; exit "$status"; fi
 grep -E '^layer-zero replay complete|Sampled peak' "$out/run.log"
 grep -Eq 'HTP0 profile-op .*cycles [1-9]' "$out/run.log"
+if [[ $plugin == */fused.*/libggml-hexagon.so ]]; then
+    [[ $(grep -Ec 'profile-op MUL_MAT[|].*[|]hvx-zaya-q8k .*cycles [1-9]' "$out/run.log") == 9 ]]
+    exit
+fi
 python3 - "$out" "$mode" <<'PY'
 import sys
 from pathlib import Path

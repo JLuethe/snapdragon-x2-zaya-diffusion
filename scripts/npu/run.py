@@ -81,15 +81,29 @@ def trial(args, out):
         if args.qkv:
             variant='qkv'
         plugin = ROOT/'local/npu/safe'/variant/'libggml-hexagon.so'
-        for lib in (plugin, htp/'dsp/libggml-htp-v81.so',rpc/'libcdsprpc.so'):
+        dsp=htp/'dsp'
+        if args.fused_dir:
+            from scripts.npu.fused_report import preflight
+            preflight(ROOT/MODEL)
+            dsp=(ROOT/args.fused_dir).resolve()
+            if dsp.parent!=ROOT/'local/npu' or not dsp.name.startswith('fused.'):
+                raise ValueError('expected a private fused build')
+            subprocess.run(['sha256sum','--check','build.sha256'],cwd=dsp,check=True)
+            plugin=dsp/'libggml-hexagon.so'
+            env['ZAYA_FUSED_LAYERS']=str(args.fused_layers)
+            if b'ZAYA_FUSED_LAYERS' not in plugin.read_bytes():
+                raise RuntimeError('incorrect QKV plugin')
+        for lib in (plugin, dsp/'libggml-htp-v81.so',rpc/'libcdsprpc.so'):
             if not lib.is_file():
                 raise FileNotFoundError(lib)
         if b'ZAYA single-attempt buffer mapping failed' not in plugin.read_bytes():
             raise RuntimeError('Rebuild the single-attempt FastRPC plugin before using HTP0')
-        env.update(GGML_BACKEND_PATH=str(plugin), ADSP_LIBRARY_PATH=str(htp/'dsp'),
-                   GGML_HEXAGON_HOSTBUF='0', LD_LIBRARY_PATH=f"{htp}/dsp:{rpc}:{ROOT}/build/bin")
+        env.update(GGML_BACKEND_PATH=str(plugin), ADSP_LIBRARY_PATH=str(dsp),
+                   GGML_HEXAGON_HOSTBUF='0', LD_LIBRARY_PATH=f"{dsp}:{rpc}:{ROOT}/build/bin")
     for key in ('MM_SELECT','MM_FWHT','OPLOWER','OPFUSION','FA_SELECT'):
         env.pop('GGML_HEXAGON_'+key,None)
+    if args.small_buffers:
+        env['GGML_HEXAGON_MBUF']='512M,512M'
     if args.hvx_attention:
         env['GGML_HEXAGON_FA_SELECT']='1'
     if args.blocking:
@@ -208,6 +222,10 @@ def trial(args, out):
         from scripts.compare import CASES
         inputs=CASES
         cases=[('long',2)]
+    if args.fused_probe:
+        from scripts.compare import CASES
+        inputs=CASES
+        cases=[('sequence',15),('json',6),('repeat',8),('long',7)]
     if args.raw_sequence:
         from scripts.compare import CASES
         inputs=CASES
@@ -309,7 +327,25 @@ def main():
     p.add_argument('--hvx-attention',action='store_true',help='isolate the vector attention solver')
     p.add_argument('--rollback',action='store_true',help='inject test drafts at the first sequence verification')
     p.add_argument('--flat-embedding',action='store_true',help='dedicated flat Q6_K input table')
+    p.add_argument('--fused-dir',help='isolated paired Q8_K projection build')
+    p.add_argument('--fused-layers',type=int,choices=(1,4,10,20,40))
+    p.add_argument('--fused-probe',action='store_true',help='short probes of all four raw divergence families')
+    p.add_argument('--small-buffers',action='store_true',help='512 MiB static weight buffer packing target')
     a=p.parse_args()
+    if a.small_buffers and (a.serve or a.target!='resident' or not a.strict or not (a.fused_probe or a.fused_dir)):
+        p.error('small buffers only apply to standalone strict QKV trials')
+    if bool(a.fused_dir)!=bool(a.fused_layers):
+        p.error('specify both fused directory and layer count')
+    if a.fused_dir or a.fused_probe:
+        if (a.target!='resident' or not (a.strict and a.sampling and a.layout and a.math=='fp16')
+            or a.ub!=128 or a.repeat!=1 or a.cores!='little' or a.draft_max!=7
+            or sum([a.raw,a.fused_probe,a.raw_sequence])!=1
+            or any((a.flat_embedding,a.embedding_f32,a.boundary,a.timeline,a.routes,a.state,a.cca,a.cca_shaped,
+                    a.legacy,a.top1,a.no_fuse,a.no_lower,a.qkv,a.hvx_attention,a.vector,a.vocab,a.experts,
+                    a.queue,a.margins,a.incremental,a.capture,a.width,a.serve))):
+            p.error('use strict standard resident settings for QKV probes')
+        if not a.raw:
+            a.trace=True
     if (a.boundary or a.timeline or a.embedding_f32 or a.flat_embedding) and (
             a.legacy or a.cca or a.cca_shaped or a.top1 or a.routes or a.state or a.serve
             or a.vector or a.vocab or a.qkv or a.queue or a.experts or a.no_fuse or a.no_lower):
@@ -394,7 +430,7 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
     (out/'config.json').write_text(json.dumps(vars(a),indent=2))
     # Only the guarded child runs the model.
-    cmd=[sys.executable,str(GUARD),'--monitor-memory','--stop-c','75','--growth-gib','3','--seconds','120' if (a.raw or a.timeline or a.boundary or a.state or a.maps or a.cca or a.top1 or a.cca_shaped) else '1800',
+    cmd=[sys.executable,str(GUARD),'--monitor-memory','--stop-c','75','--growth-gib','3','--seconds','120' if (a.fused_dir or a.fused_probe or a.raw or a.timeline or a.boundary or a.state or a.maps or a.cca or a.top1 or a.cca_shaped) else '1800',
          '--','taskset','-c',CORES[a.cores][0],sys.executable,'-c',
          'from scripts.npu.run import *; d=Path(sys.argv[1]); trial(argparse.Namespace(**json.loads((d/"config.json").read_text())),d)',str(out)]
     with (out/'guard.log').open('x') as log:

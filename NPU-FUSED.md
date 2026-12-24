@@ -1,0 +1,65 @@
+# Fused HVX projection experiment
+
+**Nine isolated layer-zero comparisons passed. Full-model substitution remains unverified.** The standard control stopped during FastRPC mapping before the first prediction. CPU, hybrid and standard resident defaults are unchanged.
+
+[Aggregate errors](results/npu/fused-isolated.json) · [HVX source](scripts/npu/fused-qkv.inc) · [Earlier arithmetic experiments](NPU-LAYER0.md)
+
+## What changed
+
+Each selected Q, K or V matrix multiplication now has a dedicated dispatch path. Eight HVX workers split the output rows. Each worker copies up to eight FP32 input vectors into VTCM, finds the absolute maximum per 256 coordinates, rounds onto the CPU-style Q8_K grid, then multiplies against decoded original Q4_K or Q6_K rows with a balanced FP32 reduction. A zero block stays zero. Quantization runs inside each projection and repeats across workers. The three projections are separate calls.
+
+The earlier diagnostic materialized 2 × 2,048 × 1,536 FP32 elements across decoded weights and products, or 24 MiB. The fused path reserves 720 KiB of explicit VTCM scratch across all eight workers, reused for each tile and projection.
+
+| Per worker | KiB |
+|---|---:|
+| Activation tile | 64 |
+| Decoded row | 8 |
+| Compressed rows including padding | 14 |
+| Output tile | 4 |
+| Total | 90 |
+
+These are buffer sizes from the implementation. They exclude the runtime's other allocations, registers and spills. Whole-process peak memory and bandwidth savings remain unmeasured.
+
+## Evidence and boundaries
+
+The isolated replay repeats one CPU-normalized input at widths 1, 8 and 16. Each of nine projections had a matching HTP0 profile event with positive cycles. Worst relative L2 was 1.251e-7 or lower. Maximum absolute error was 3.815e-6 or lower. The replay disables graph lowering and fusion. The host profile label identifies the custom dispatch, and the device implementation uses HVX. This test provides no HMX utilization measurement or end-to-end speed estimate.
+
+The opt-in host plugin preserves flat weights and protects the selected projections and normalized inputs from FP16 lowering. GGUF inspection found 100 Q4_K and 20 Q6_K projections across 40 layers. Archived standard sequence traces passed the shape and placement checks for 12 autoregressive, seven two-forward and five single-forward transformer passes. Those traces only validate the selection rules.
+
+The archived 14-request comparisons reproduced 11/14 autoregressive and 6/14 in each TiDAR mode. The short probe covers JSON at token 4, repeat at 6, long at 2 or 5 and speculative sequence at 11. It compares raw token IDs and stop reasons. Short prefix agreement cannot establish a full pass.
+
+## Reproduction
+
+Use the existing pinned SDK, v81 objects, single-attempt plugin build, instrumented server and original Q4_K_M TiDAR GGUF. Keep the printed private output directories in shell variables. Run one guarded command at a time. Stop on any hardware error.
+
+```bash
+guard=(python3 ../snapdragon-x2-hexengine-lab/scripts/guard.py --monitor-memory --stop-c 75 --growth-gib 1 --seconds 90 -- taskset -c 0-3)
+"${guard[@]}" python3 scripts/npu/fused_build.py
+# Set paired to the printed directory.
+"${guard[@]}" python3 scripts/npu/fused_host.py "$paired"
+scripts/npu/layer0.sh cpu
+# Set cpu to the printed CPU directory.
+scripts/npu/layer0.sh hmx "$cpu" "$paired"
+# Set replay to the printed device directory. The paired build overrides the HMX preference.
+python3 -m scripts.npu.fused_report --isolated "$cpu" "$replay"
+python3 -m unittest discover -s tests
+```
+
+## Live validation gates
+
+Resolve the [mapping failure](NPU-BLOCKERS.md#fused-projection-control) before live trials. The optional `--small-buffers` experiment targets 512 MiB static packing. Oversized single tensors remain possible. More mappings may be required and total weight bytes stay unchanged. Apply the same setting to control and candidate.
+
+1. Require a clean strict control, zero FastRPC references before and after, complete responses and normal teardown.
+2. Test the first layer. Require matching scheduled and positive-cycle custom events by layer, role, width and count. Reject CPU compute, incomplete graphs, wrong weight formats and invalid strides. Inspect the first token differences before expanding.
+3. Advance one stage at a time through 4, 10, 20 and 40 layers. Stop for any new regression or hardware failure. Repeat with both TiDAR modes. Keep each output name unique.
+4. For candidates that pass, replace `--fused-probe` with `--raw` for all 14 requests. This separate uninstrumented comparison provides no dispatch evidence. Retain the traced probe alongside it.
+
+Example candidate command after a successful matched control. For the control omit both paired-build options and use a separate trial name.
+
+```bash
+python3 scripts/npu/run.py candidate-1-none --target resident --strict --sampling --layout --math fp16 \
+    --mode none --fused-probe --fused-dir "$paired" --fused-layers 1
+python3 -m scripts.npu.fused_report candidate-1-none
+```
+
+Pass all completed trial names together when exporting the final aggregate. Keep SDK files, private builds, traces and prompt data local.

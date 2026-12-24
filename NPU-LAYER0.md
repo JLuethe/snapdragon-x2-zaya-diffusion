@@ -61,7 +61,7 @@ The custom v81 specialization reduces 64 vectors of 32 products using a balanced
 
 The FP32 variant reduced worst relative error modestly. The qf32 variant regressed and was excluded from the held-out comparison. Profiles establish HTP0 SUM_ROWS execution. Kernel attribution uses the private DSP search path and changed numerical output. The profiler labels both builds SUM_ROWS.
 
-The diagnostic materializes full decoded matrices and products. That costs about 24 MiB for layer-zero Q/K/V intermediates alone. It is a correctness prototype. The next step is a tiled implementation that reuses scratch space, then a guarded layer substitution to measure the disputed logit margins. The earlier [full-model teardown failure](NPU-BLOCKERS.md#flat-input-experiment-stopped-during-teardown) remains open. This work did not retry it.
+The diagnostic materializes full decoded matrices and products. That costs about 24 MiB for layer-zero Q/K/V intermediates alone. It is a correctness prototype. The [tiled follow-up](NPU-FUSED.md) passed isolated checks. Live layer substitution remains pending. The earlier [full-model teardown failure](NPU-BLOCKERS.md#flat-input-experiment-stopped-during-teardown) remains open. This work did not retry it.
 
 ## Reproduction
 
