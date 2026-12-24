@@ -4,6 +4,20 @@ The rebuilt single-attempt plugins passed [five post-reboot probes](NPU-PROGRESS
 
 Snapdragon X2 Elite Extreme, Linux ARM64, 48 GB shared memory. The earlier [projection-only results](results/hexagon-timing) and [consistency suite](results/hexagon-consistent) are preserved separately. These are exploratory Q4_K_M measurements. The 12 performance cores remain the fastest tested configuration.
 
+## Fused HVX projection checks
+
+[Accuracy and guard data](results/npu/fused-predictions.json) cover 27 post-reboot trials. Peak sampled temperature was 64.8 °C and the longest trial lasted 58.44 seconds. FastRPC references were zero before and after every trial. The times below are single observations from the untraced 14-request suites on the 1,801-token prompt with a 48-token generation limit. Output histories differ. Use these to assess the cost of the experiment, not to estimate sustained performance.
+
+| Mode | Custom Q/K/V layers | Exact CPU matches | Long request (s) |
+|---|---:|---:|---:|
+| Two-forward | 0 | 6/14 | 7.90 |
+| Two-forward | 4 | 12/14 | 11.35 |
+| Two-forward | 40 | 12/14 | 19.63 |
+| Single-forward | 0 | 6/14 | 6.61 |
+| Single-forward | 40 | 12/14 | 16.03 |
+
+[Separate device traces](NPU-FUSED.md) verify dispatch. Ordinary generation lost five matches when using custom Q/K/V at layer zero. No defaults changed.
+
 ## Matched chat requests
 
 The [trial summary](results/npu/benchmarks.csv) includes temperature, CPU consumption, RSS, acceptance and committed tokens. [Individual samples](results/npu/samples.json) contain the output IDs. The three [fixed chat inputs](results/chat/inputs.json) have 45, 52 and 41 tokens. Greedy decode stops at EOS or 32 tokens. No prompt reuse. One server per configuration. CPU and one-block runs used two passes. The remaining rows use one pass. Every row matched the four-core CPU IDs and stops for these cases.

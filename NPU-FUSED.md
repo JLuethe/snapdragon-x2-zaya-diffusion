@@ -23,6 +23,23 @@ The four-layer and forty-layer candidates each recovered all five failing sequen
 
 The control accepted 242 of 1,024 draft tokens. The four-layer and forty-layer trials accepted 183/874 and 197/785 respectively. Different generated histories and stopping points change draft totals. These are observations from the accuracy runs. No speedup claim follows.
 
+## Single-forward TiDAR
+
+| Layers | Timed custom projections | Sequence (15) | JSON (6) | Repeat (8) | Long (7) |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 11 | 4 | 6 | 5 |
+| 1 | 123 | 11 | 4 | 6 | 5 |
+| 4 | 468 | ✓ | 2 | ✓ | 5 |
+| 10 | 1,200 | ✓ | 4 | ✓ | 5 |
+| 20 | 2,400 | ✓ | 1 | ✓ | 5 |
+| 40 | 4,800 | ✓ | 1 | ✓ | 5 |
+
+The 40-layer trace covered 40 invocations of each of 120 projections. The single-forward control exercised speculative decoding and reproduced the historical 6/14 score. The 40-layer full suite improved to 12/14, recovering repeat-48 and all five sequence limits that failed. JSON diverged at token 1 and long at token 5. Draft counts were 216 accepted out of 1,118 proposed for the control and 180/817 for the candidate.
+
+## Interpretation and next check
+
+The four-layer two-forward candidate is a useful starting point for further diagnostics. It matched the 40-layer score with less latency on the long prompt. Both TiDAR modes still fail CPU agreement. No single configuration has passed the 42-request release gate. Keep the experimental launcher opt-in. Next capture the first JSON logits on identical histories with standard, four- and forty-layer selection, then compare the long prompt through the fifth token. Check route changes and state before attributing a token switch to the dot product.
+
 ## Live autoregressive results
 
 [Timed calls and request-level comparisons](results/npu/fused-predictions.json) are from separate traced and untraced trials. The 15-token sequence probe stopped at EOS on the control and Q/K candidate. Full suites compared uncached greedy token IDs and stopping reasons.
@@ -110,7 +127,7 @@ The [mapping failure](NPU-BLOCKERS.md#fused-projection-control) cleared after re
 3. Advance one stage at a time through 4, 10, 20 and 40 layers. Stop for any new regression or hardware failure. Repeat with both TiDAR modes. Keep each output name unique.
 4. For candidates that pass, replace `--fused-probe` with `--raw` for all 14 requests. This separate uninstrumented comparison provides no dispatch evidence. Retain the traced probe alongside it.
 
-Example candidate command after a successful matched control. For the control omit both paired-build options and use a separate trial name.
+For the TiDAR tables use `--mode draft-tidar` or `--mode draft-tidar-sf` and select the layer count shown. Use the same mode for both the traced probe and full raw suite. Example candidate command after a successful matched control. For the control omit both paired-build options and use a separate trial name.
 
 ```bash
 python3 scripts/npu/run.py candidate-1-none --target resident --strict --sampling --layout --math fp16 \

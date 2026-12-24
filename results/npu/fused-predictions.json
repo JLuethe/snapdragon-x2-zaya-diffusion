@@ -7,7 +7,9 @@
     "small_buffers": false,
     "first_delta": {
       "sequence": 0
-    }
+    },
+    "peak_c": 50.9,
+    "guard_seconds": 11.21
   },
   {
     "mode": "none",
@@ -17,7 +19,9 @@
     "small_buffers": false,
     "first_delta": {
       "sequence": 11
-    }
+    },
+    "peak_c": 50.8,
+    "guard_seconds": 22.22
   },
   {
     "mode": "none",
@@ -27,7 +31,9 @@
     "small_buffers": false,
     "first_delta": {
       "sequence": 11
-    }
+    },
+    "peak_c": 55.4,
+    "guard_seconds": 11.61
   },
   {
     "mode": "none",
@@ -37,9 +43,12 @@
     "small_buffers": false,
     "first_delta": {
       "sequence": 0
-    }
+    },
+    "peak_c": 44.4,
+    "guard_seconds": 11.61
   },
   {
+    "long_ms": 3172.94,
     "mode": "none",
     "roles": "",
     "layers": 0,
@@ -60,9 +69,12 @@
       "json-32": 4,
       "repeat-48": 6,
       "long-48": 2
-    }
+    },
+    "peak_c": 56.3,
+    "guard_seconds": 25.23
   },
   {
+    "long_ms": 3328.63,
     "mode": "none",
     "roles": "qkv",
     "layers": 1,
@@ -95,6 +107,8 @@
       "repeat-48": 34,
       "long-48": 5
     },
+    "peak_c": 49.4,
+    "guard_seconds": 28.83,
     "vs_control": {
       "recovered": [],
       "regressed": [
@@ -113,6 +127,7 @@
     }
   },
   {
+    "long_ms": 3296.25,
     "mode": "none",
     "roles": "qk",
     "layers": 1,
@@ -134,6 +149,8 @@
       "repeat-48": 6,
       "long-48": 5
     },
+    "peak_c": 52.3,
+    "guard_seconds": 26.62,
     "vs_control": {
       "recovered": [],
       "regressed": [],
@@ -156,7 +173,9 @@
       "json": 4,
       "repeat": 6,
       "long": 2
-    }
+    },
+    "peak_c": 45.3,
+    "guard_seconds": 17.42
   },
   {
     "mode": "none",
@@ -169,7 +188,9 @@
       "json": 4,
       "repeat": 6,
       "long": 5
-    }
+    },
+    "peak_c": 44.8,
+    "guard_seconds": 17.02
   },
   {
     "mode": "none",
@@ -182,7 +203,9 @@
       "json": 4,
       "repeat": 6,
       "long": 5
-    }
+    },
+    "peak_c": 47.1,
+    "guard_seconds": 16.81
   },
   {
     "proposed": 61,
@@ -197,7 +220,9 @@
       "json": 4,
       "repeat": 6,
       "long": 5
-    }
+    },
+    "peak_c": 45.1,
+    "guard_seconds": 19.82
   },
   {
     "proposed": 60,
@@ -212,7 +237,9 @@
       "json": 4,
       "repeat": 0,
       "long": 5
-    }
+    },
+    "peak_c": 60.8,
+    "guard_seconds": 21.02
   },
   {
     "proposed": 60,
@@ -227,9 +254,12 @@
       "json": 2,
       "repeat": 0,
       "long": 5
-    }
+    },
+    "peak_c": 46.1,
+    "guard_seconds": 21.02
   },
   {
+    "long_ms": 7902.02,
     "proposed": 1024,
     "accepted": 242,
     "mode": "draft-tidar",
@@ -262,9 +292,12 @@
       "sequence-128": 11,
       "repeat-48": 6,
       "long-48": 5
-    }
+    },
+    "peak_c": 60.8,
+    "guard_seconds": 48.44
   },
   {
+    "long_ms": 11353.3,
     "proposed": 874,
     "accepted": 183,
     "mode": "draft-tidar",
@@ -295,6 +328,8 @@
       "json-32": 2,
       "long-48": 5
     },
+    "peak_c": 50.8,
+    "guard_seconds": 46.64,
     "vs_control": {
       "recovered": [
         "repeat-48",
@@ -327,7 +362,9 @@
       "json": 4,
       "repeat": 0,
       "long": 5
-    }
+    },
+    "peak_c": 46.9,
+    "guard_seconds": 22.82
   },
   {
     "proposed": 57,
@@ -342,7 +379,9 @@
       "json": 1,
       "repeat": 0,
       "long": 5
-    }
+    },
+    "peak_c": 47.3,
+    "guard_seconds": 24.62
   },
   {
     "proposed": 57,
@@ -357,9 +396,12 @@
       "json": 1,
       "repeat": 0,
       "long": 5
-    }
+    },
+    "peak_c": 61.6,
+    "guard_seconds": 28.42
   },
   {
+    "long_ms": 19633.48,
     "proposed": 785,
     "accepted": 197,
     "mode": "draft-tidar",
@@ -390,6 +432,201 @@
       "json-32": 1,
       "long-48": 5
     },
+    "peak_c": 49.6,
+    "guard_seconds": 58.44,
+    "vs_control": {
+      "recovered": [
+        "repeat-48",
+        "sequence-128",
+        "sequence-15",
+        "sequence-16",
+        "sequence-17",
+        "sequence-32"
+      ],
+      "regressed": [],
+      "unresolved": [
+        "json-32",
+        "long-48"
+      ],
+      "earlier": [
+        "json-32"
+      ]
+    }
+  },
+  {
+    "proposed": 45,
+    "accepted": 11,
+    "mode": "draft-tidar-sf",
+    "roles": "",
+    "layers": 0,
+    "profiled_calls": 0,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 11,
+      "json": 4,
+      "repeat": 6,
+      "long": 5
+    },
+    "peak_c": 64.0,
+    "guard_seconds": 18.22
+  },
+  {
+    "proposed": 53,
+    "accepted": 9,
+    "mode": "draft-tidar-sf",
+    "roles": "qkv",
+    "layers": 1,
+    "profiled_calls": 123,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 11,
+      "json": 4,
+      "repeat": 6,
+      "long": 5
+    },
+    "peak_c": 50.9,
+    "guard_seconds": 20.02
+  },
+  {
+    "proposed": 45,
+    "accepted": 8,
+    "mode": "draft-tidar-sf",
+    "roles": "qkv",
+    "layers": 4,
+    "profiled_calls": 468,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 0,
+      "json": 2,
+      "repeat": 0,
+      "long": 5
+    },
+    "peak_c": 47.3,
+    "guard_seconds": 20.42
+  },
+  {
+    "proposed": 52,
+    "accepted": 7,
+    "mode": "draft-tidar-sf",
+    "roles": "qkv",
+    "layers": 10,
+    "profiled_calls": 1200,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 0,
+      "json": 4,
+      "repeat": 0,
+      "long": 5
+    },
+    "peak_c": 48.8,
+    "guard_seconds": 21.82
+  },
+  {
+    "proposed": 52,
+    "accepted": 7,
+    "mode": "draft-tidar-sf",
+    "roles": "qkv",
+    "layers": 20,
+    "profiled_calls": 2400,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 0,
+      "json": 1,
+      "repeat": 0,
+      "long": 5
+    },
+    "peak_c": 47.7,
+    "guard_seconds": 23.82
+  },
+  {
+    "proposed": 52,
+    "accepted": 7,
+    "mode": "draft-tidar-sf",
+    "roles": "qkv",
+    "layers": 40,
+    "profiled_calls": 4800,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 0,
+      "json": 1,
+      "repeat": 0,
+      "long": 5
+    },
+    "peak_c": 47.7,
+    "guard_seconds": 28.02
+  },
+  {
+    "long_ms": 6610.02,
+    "proposed": 1118,
+    "accepted": 216,
+    "mode": "draft-tidar-sf",
+    "roles": "",
+    "layers": 0,
+    "profiled_calls": null,
+    "small_buffers": false,
+    "vs_archive": {
+      "recovered": [],
+      "regressed": [],
+      "unresolved": [
+        "json-32",
+        "long-48",
+        "repeat-48",
+        "sequence-128",
+        "sequence-15",
+        "sequence-16",
+        "sequence-17",
+        "sequence-32"
+      ],
+      "earlier": []
+    },
+    "matches": 6,
+    "first_delta": {
+      "sequence-32": 11,
+      "json-32": 4,
+      "sequence-15": 11,
+      "sequence-16": 11,
+      "sequence-17": 11,
+      "sequence-128": 11,
+      "repeat-48": 6,
+      "long-48": 5
+    },
+    "peak_c": 50.5,
+    "guard_seconds": 41.63
+  },
+  {
+    "long_ms": 16029.93,
+    "proposed": 817,
+    "accepted": 180,
+    "mode": "draft-tidar-sf",
+    "roles": "qkv",
+    "layers": 40,
+    "profiled_calls": null,
+    "small_buffers": false,
+    "vs_archive": {
+      "recovered": [
+        "repeat-48",
+        "sequence-128",
+        "sequence-15",
+        "sequence-16",
+        "sequence-17",
+        "sequence-32"
+      ],
+      "regressed": [],
+      "unresolved": [
+        "json-32",
+        "long-48"
+      ],
+      "earlier": [
+        "json-32"
+      ]
+    },
+    "matches": 12,
+    "first_delta": {
+      "json-32": 1,
+      "long-48": 5
+    },
+    "peak_c": 64.8,
+    "guard_seconds": 54.04,
     "vs_control": {
       "recovered": [
         "repeat-48",

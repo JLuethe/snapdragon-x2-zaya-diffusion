@@ -190,7 +190,8 @@ def probe(name):
     if config.get('raw'):
         score=regression(run,rows('raw-cpu'))
         changes=transitions(historical(config['mode']),score['first_delta'])
-        return dict(**counts,mode=config['mode'],roles=roles,layers=config['fused_layers'] or 0,profiled_calls=None,
+        long=next(r for r in run if r['case']=='long')
+        return dict(long_ms=long['total_ms'],**counts,mode=config['mode'],roles=roles,layers=config['fused_layers'] or 0,profiled_calls=None,
                     small_buffers=config['small_buffers'],vs_archive=changes,**score)
     expected=CASES if config['fused_probe'] else [('sequence',15)] if config.get('raw_sequence') else []
     if not expected or [(r['case'],r['limit']) for r in run]!=expected:
@@ -238,7 +239,15 @@ if __name__=='__main__':
         (OUT/'fused-isolated.json').write_text(json.dumps(record,indent=2)+'\n')
         print(record)
     if args.trials:
-        summaries=[probe(name) for name in args.trials]
+        summaries=[]
+        for name in args.trials:
+            summary=probe(name)
+            guard=(BASE/name/'guard.log').read_text()
+            peak=re.findall(r'Sampled peak ([0-9.]+) C, elapsed ([0-9.]+) s',guard)
+            if len(peak)!=1 or not 0<float(peak[0][0])<75 or not 0<float(peak[0][1])<=120:
+                raise ValueError('incomplete or out-of-bounds guard record')
+            summary.update(peak_c=float(peak[0][0]),guard_seconds=float(peak[0][1]))
+            summaries.append(summary)
         compare_controls(summaries)
         print(summaries)
         (OUT/'fused-predictions.json').write_text(json.dumps(summaries,indent=2)+'\n')
