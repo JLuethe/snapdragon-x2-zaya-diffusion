@@ -45,6 +45,28 @@ python3 -m scripts.npu.fused_report --isolated "$cpu" "$replay"
 python3 -m unittest discover -s tests
 ```
 
+## Offline allocation replay
+
+The [host harness](scripts/npu/packing.cpp) uses the paired build's selector, allocation sizing and first-fit planner. It reads only GGUF metadata and reconstructs creation order from the successful standard trace. Each synthetic MUL_MAT is checked against the exact expected weight names. All 1,166 tensors participated. Selection matched 0, 3, 12, 30, 60 and 120 weights at the control and five stages. MUL_MAT_ID selected none.
+
+The default replay matched all seven recorded static weight allocation sizes in order. The [alternate plans](results/npu/packing.json) are estimates including the guard page and DMA64 rounding. They exclude KV, compute buffers and the queue.
+
+| Packing target (MiB) | Weight buffers | Largest (MiB) | Total (MiB) |
+|---:|---:|---:|---:|
+| 1,024 | 7 | 994 | 6,656 |
+| 512 | 16 | 546 | 6,666 |
+| 546 | 14 | 546 | 6,672 |
+| 576 | 13 | 576 | 6,672 |
+| 640 | 13 | 578 | 6,672 |
+
+The 512 MiB plan avoids the failed 922 MiB allocation. The 570,431,872-byte TiDAR output tensor stays intact and occupies a 546 MiB allocation with padding. Smaller individual requests increase the number of maps and do not reduce total weight memory. The replay cannot establish whether a live FastRPC mapping will succeed. No device was opened for these checks.
+
+With the private map-standard log and paired build available, reproduce the estimates from the repository root using the guard array above.
+
+```bash
+"${guard[@]}" python3 -m scripts.npu.packing "$paired"
+```
+
 ## Live validation gates
 
 Resolve the [mapping failure](NPU-BLOCKERS.md#fused-projection-control) before live trials. The optional `--small-buffers` experiment targets 512 MiB static packing. Oversized single tensors remain possible. More mappings may be required and total weight bytes stay unchanged. Apply the same setting to control and candidate.
