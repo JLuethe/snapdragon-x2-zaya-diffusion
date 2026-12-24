@@ -73,3 +73,11 @@ The [small-batch policy](scripts/npu/vector.py) makes tiled Q4_K and Q6_K multip
 The [isolated vocabulary test](results/npu/vocab-dispatch.json) used the original 29-token raw sequence prompt, device sampling and a 15-token limit. Restricting the change to the tied 2048 × 262147 Q6_K output matrix moved both eight-row calls to HVX. All 15 IDs stayed identical to the standard two-forward control. Lowering the maximum draft from seven to three under the standard solver produced the same 15 IDs in both modes. All four traces had timed evidence for 40 blocks, 15 backend samples and zero active CPU graph nodes.
 
 Neither the output projection switch nor the shorter draft fixed token 11. The next comparison should hold the history and attention mask fixed and capture layer outputs and expert IDs for the accepted row before vocabulary projection. Check where ordinary and verification paths first disagree on the selected expert or skip decision.
+
+## Routing at sequence token 11
+
+The [accepted-prefix routing comparison](results/npu/routes.csv) found identical top-1 expert IDs in all 40 layers. Neither path skipped an expert on this row. This rules out a changed discrete routing decision for this prediction in the captured graphs. Expert scores, preceding rows, attention and recurrent state can still differ.
+
+The comparison aligns ordinary graph 12, row 0 with two-forward graph 7, row 3. After the initial token the first verification committed six tokens, including five accepted drafts. The second accepted three drafts and emitted the correction at position 11. Both runs reproduced their uninstrumented output IDs and stops. The ordinary vocabulary score difference was .03464, consistent with the separate probability readout. The eight-row verification output exceeds the 8 MiB dump limit by 96 bytes. Its ranking comes from the independent incremental diagnostic.
+
+Splitting the graph at intermediate operations changed generated IDs. Retaining every block output also changed ordinary token 11. Both captures were rejected. The final experiment retained only routing tensors and final logits through normal split completion. It does not establish equality of the hidden states.

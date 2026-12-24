@@ -127,6 +127,11 @@ def trial(args, out):
         if args.trace:
             env.update(GGML_SCHED_DEBUG='2', GGML_HEXAGON_PROFILE='1', ZAYA_TRACE=str(out/'ops.tsv'))
             opts += ['--verbose']
+        if args.routes:
+            routes=ROOT/'local/npu/routes-lib'
+            env['LD_LIBRARY_PATH']=str(routes)+':'+env['LD_LIBRARY_PATH']
+            env['ZAYA_ROUTE_GRAPH']='12' if args.mode=='none' else '7'
+            env['ZAYA_DUMP']=str(out)
         if args.capture:
             env['ZAYA_DUMP'] = str(out)
     if args.layout:
@@ -148,7 +153,7 @@ def trial(args, out):
     if args.serve:
         cmd[cmd.index('--port')+1] = '8080'
     if args.strict:
-        required = {lib/'libggml-base.so.1': b'NPU-only rejected direct'}
+        required = {(routes if args.routes else lib)/'libggml-base.so.1': b'ZAYA_ROUTE_GRAPH' if args.routes else b'NPU-only rejected direct'}
         if args.layout:
             required[layout/'libllama.so.1'] = None
         if args.sampling:
@@ -184,7 +189,7 @@ def trial(args, out):
                     time.sleep(.2)
             else:
                 raise TimeoutError('server startup')
-            if (args.trace or args.strict) and str(lib/'libggml-base.so.1') not in Path(f'/proc/{proc.pid}/maps').read_text():
+            if (args.trace or args.strict) and str((routes if args.routes else lib)/'libggml-base.so.1') not in Path(f'/proc/{proc.pid}/maps').read_text():
                 raise RuntimeError('missing instrumentation')
             if args.layout and str(layout/'libllama.so.1') not in Path(f'/proc/{proc.pid}/maps').read_text():
                 raise RuntimeError('missing layout build')
@@ -251,7 +256,12 @@ def main():
     p.add_argument('--vocab',action='store_true',help='prefer HVX only for the tied Q6_K output projection')
     p.add_argument('--raw-sequence',action='store_true',help='raw sequence prompt only, with optional DSP profiling')
     p.add_argument('--draft-max',type=int,choices=range(1,8),default=7)
+    p.add_argument('--routes',action='store_true',help='capture the pinned raw sequence token 11 routing graph')
     a=p.parse_args()
+    if a.routes and not (a.raw_sequence and a.tokens==15 and a.target=='resident' and a.strict and
+                         a.sampling and a.layout and a.math=='fp16' and a.mode!='draft-tidar-sf' and
+                         a.draft_max==7 and a.repeat==1 and a.ub==128 and a.trace):
+        p.error('routes requires the pinned 15-token strict device sequence probe with tracing')
     if a.draft_max!=7 and (a.mode=='none' or a.serve):
         p.error('draft size experiments require a standalone TiDAR trial')
     if a.raw_sequence and (a.width or a.incremental or a.raw or a.serve or a.margins or a.capture):

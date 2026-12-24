@@ -186,3 +186,11 @@ class NpuEvidence(unittest.TestCase):
             self.assertEqual(small['mode'],mode)
             self.assertEqual(small['tokens'],a['tokens'])
             self.assertEqual(small['cpu_nodes'],0)
+
+    def test_accepted_prefix_routing(self):
+        records=table('routes.csv')
+        self.assertEqual([int(r['layer']) for r in records], list(range(40)))
+        for row in records:
+            self.assertEqual(row['ordinary_expert'], row['verify_expert'])
+            self.assertIn(int(row['ordinary_expert']),range(16))
+            self.assertEqual((row['ordinary_skip'],row['verify_skip']),('0','0'))

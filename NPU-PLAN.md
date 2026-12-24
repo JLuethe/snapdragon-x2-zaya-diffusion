@@ -131,3 +131,14 @@ sequence_probe three-draft-tidar draft-tidar --draft-max 3
 sequence_probe three-draft-tidar-sf draft-tidar-sf --draft-max 3
 python3 scripts/npu/step_report.py --vector --vocab
 ```
+
+## Accepted-prefix routing comparison
+
+Build a separate scheduler library after the standard build. Stop if either run changes the control completion or verification alignment. The reducer checks all 16 entries of each expert permutation, the skip flags, token history and both stop reasons.
+
+```bash
+guard_build scripts/npu/build.sh --routes-only
+python3 scripts/npu/run.py routing-none --target resident --layout --math fp16 --strict --sampling --trace --raw-sequence --tokens 15 --mode none --routes
+python3 scripts/npu/run.py routing-draft-tidar --target resident --layout --math fp16 --strict --sampling --trace --raw-sequence --tokens 15 --mode draft-tidar --routes
+python3 scripts/npu/routes.py
+```

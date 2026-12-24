@@ -8,6 +8,21 @@ def inject(anchor, code, after=False):
         raise ValueError(anchor)
     source = source.replace(anchor, anchor+code if after else code+anchor)
 
+inject('void ggml_backend_sched_split_graph(ggml_backend_sched_t sched, struct ggml_cgraph * graph) {',r"""
+    if (getenv("ZAYA_ROUTE_GRAPH")) {
+        for (int j = 0; j < graph->n_nodes; ++j) {
+            auto * t = graph->nodes[j];
+            if (zaya_retain(t)) ggml_set_output(t);
+        }
+    }
+""", True)
+inject('void ggml_backend_sched_split_graph(ggml_backend_sched_t sched, struct ggml_cgraph * graph) {',r"""
+static bool zaya_retain(ggml_tensor * t) {
+    return t->op == GGML_OP_ARGSORT || strcmp(ggml_op_desc(t), "STEP") == 0 ||
+           strcmp(t->name, "result_output") == 0;
+}
+
+""")
 start = 'static enum ggml_status ggml_backend_sched_compute_splits(ggml_backend_sched_t sched) {'
 inject('enum ggml_status ggml_backend_graph_compute_async(ggml_backend_t backend, struct ggml_cgraph * cgraph) {',r'''
     if (getenv("ZAYA_STRICT") && strcmp(ggml_backend_name(backend), "HTP0") != 0) {
@@ -26,7 +41,8 @@ inject(start, r"""
     static thread_local int sequence = 0;
     int graph = ++sequence;
     FILE * trace = zaya_log();
-    bool capture = getenv("ZAYA_DUMP") && graph <= 3;
+    const char * target = getenv("ZAYA_ROUTE_GRAPH");
+    bool capture = getenv("ZAYA_DUMP") && (target ? graph == atoi(target) : graph <= 3);
     int last = sched->n_splits ? sched->splits[sched->n_splits-1].i_end : 0;
     if (getenv("ZAYA_STRICT")) {
         for (int i = 0; i < sched->n_splits; i++) {
@@ -53,12 +69,12 @@ for prefix in ('host_read_pending |= ', ''):
            '                moved += ggml_nbytes(input);\n')
 inject('        if (!sched->callback_eval) {',r"""
         int64_t copied = ggml_time_us();
-        if (capture && split->i_end > last - 185 && !sched->callback_eval) {
+        if (capture && !target && split->i_end > last - 185 && !sched->callback_eval) {
             int first = 0;
             for (int j = 0; j < split->graph.n_nodes; ++j) {
                 auto * t = split->graph.nodes[j];
                 int index = split->i_start + j;
-                bool dump = index >= last - 185 && zaya_compute(t);
+                bool dump = zaya_compute(t) && index >= last - 185;
                 if (!dump && j+1 < split->graph.n_nodes) continue;
                 ggml_cgraph gv = ggml_graph_view(&split->graph, first, j+1);
                 auto status = ggml_backend_graph_compute(split_backend, &gv);
@@ -73,6 +89,12 @@ inject('        // record the event of this split',r"""
             int64_t submitted = ggml_time_us();
             ggml_backend_synchronize(split_backend);
             int64_t done = ggml_time_us();
+            if (capture && target) {
+                for (int j = 0; j < split->graph.n_nodes; ++j) {
+                    auto * t = split->graph.nodes[j];
+                    if (zaya_compute(t) && zaya_retain(t)) zaya_dump(t, graph, split->i_start + j);
+                }
+            }
             fprintf(trace, "S\t%d\t%d\t%s\t%zu\t%lld\t%lld\t%lld\n",
                     graph, split_id, ggml_backend_name(split_backend), moved,
                     (long long)(copied-begin), (long long)(submitted-copied), (long long)(done-submitted));
