@@ -8,9 +8,9 @@ Can a Snapdragon X2 Elite Extreme finish a coding request faster by drafting and
 
 ## How ZAYA runs on Snapdragon
 
-[![Pip the dragon introduces ZAYA’s token drafting, ARM64 conversion, four-core CPU results and next experiments.](graphics/zaya-on-snapdragon.png)](graphics/zaya-on-snapdragon.png)
+[![Pip shows how ZAYA checks seven guesses, prepares 16 blanks for the next draft and runs on Snapdragon X2.](graphics/zaya-on-snapdragon.png)](graphics/zaya-on-snapdragon.png)
 
-[Full-size infographic](graphics/zaya-on-snapdragon.png) · [Printable PDF](graphics/zaya-on-snapdragon.pdf) · [Editable SVG](graphics/zaya-on-snapdragon.svg) · [Pip, our project mascot](graphics/pip.png)
+[Full-size infographic (2880 × 1800)](graphics/zaya-on-snapdragon.png) · [Printable PDF](graphics/zaya-on-snapdragon.pdf) · [Editable SVG](graphics/zaya-on-snapdragon.svg) · [Pip, our project mascot](graphics/pip.png) · [Zyphra’s explanation of single-forward decoding](https://www.zyphra.com/our-work/zaya1.5-8b-diffusion)
 
 ## Run on the prepared A16
 
