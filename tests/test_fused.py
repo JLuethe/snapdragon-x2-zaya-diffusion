@@ -68,3 +68,36 @@ class FusedTests(unittest.TestCase):
             report.mismatch(dict(probe,timing=dict(cache_n=1)),ref)
         with self.assertRaises(ValueError):
             report.regression([ref],[ref])
+
+    def test_full_suite_identity(self):
+        run=[dict(case=k,limit=n,prompt=1,tokens=[2]*n,stop='limit',timing=dict(cache_n=0))
+             for k,n in report.requests(True)]
+        self.assertEqual(report.regression(run,run)['matches'],14)
+        duplicate=[run[0]]*14
+        with self.assertRaises(ValueError):
+            report.regression(duplicate,duplicate)
+        with self.assertRaises(ValueError):
+            report.regression(run,[dict(run[0],timing=dict(cache_n=1)),*run[1:]])
+
+    def test_equal_score_can_hide_regression(self):
+        before={'json-32':4,'repeat-48':6}
+        after={'sequence-15':11,'repeat-48':3}
+        changes=report.transitions(before,after)
+        self.assertEqual(changes,dict(recovered=['json-32'],regressed=['sequence-15'],
+                                     unresolved=['repeat-48'],earlier=['repeat-48']))
+
+    def test_known_failures(self):
+        self.assertEqual([len(report.historical(m)) for m in report.MODES],[3,8,8])
+        for mode in report.MODES[1:]:
+            self.assertEqual({k for k in report.historical(mode) if k.startswith('sequence-')},
+                             {f'sequence-{n}' for n in (15,16,17,32,128)})
+
+    def test_control_requires_matching_mode_and_packing(self):
+        base=dict(mode='none',small_buffers=True,profiled_calls=None,layers=0,first_delta={'json-32':4})
+        candidate=dict(base,layers=1,first_delta={})
+        for wrong in (dict(base,small_buffers=False),dict(base,mode='draft-tidar'),
+                      dict(base,profiled_calls=0)):
+            with self.assertRaises(ValueError):
+                report.compare_controls([wrong,candidate])
+        report.compare_controls([candidate,base])
+        self.assertEqual(candidate['vs_control']['recovered'],['json-32'])

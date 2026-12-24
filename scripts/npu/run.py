@@ -332,17 +332,17 @@ def main():
     p.add_argument('--fused-probe',action='store_true',help='short probes of all four raw divergence families')
     p.add_argument('--small-buffers',action='store_true',help='512 MiB static weight buffer packing target')
     a=p.parse_args()
-    if a.small_buffers and (a.serve or a.target!='resident' or not a.strict or not (a.fused_probe or a.fused_dir)):
+    if a.small_buffers and (a.serve or a.target!='resident' or not a.strict or not (a.fused_probe or a.fused_dir or a.raw)):
         p.error('small buffers only apply to standalone strict QKV trials')
     if bool(a.fused_dir)!=bool(a.fused_layers):
         p.error('specify both fused directory and layer count')
-    if a.fused_dir or a.fused_probe:
+    if a.fused_dir or a.fused_probe or a.small_buffers:
         if (a.target!='resident' or not (a.strict and a.sampling and a.layout and a.math=='fp16')
             or a.ub!=128 or a.repeat!=1 or a.cores!='little' or a.draft_max!=7
             or sum([a.raw,a.fused_probe,a.raw_sequence])!=1
             or any((a.flat_embedding,a.embedding_f32,a.boundary,a.timeline,a.routes,a.state,a.cca,a.cca_shaped,
                     a.legacy,a.top1,a.no_fuse,a.no_lower,a.qkv,a.hvx_attention,a.vector,a.vocab,a.experts,
-                    a.queue,a.margins,a.incremental,a.capture,a.width,a.serve))):
+                    a.queue,a.margins,a.incremental,a.capture,a.width,a.serve,a.blocking))):
             p.error('use strict standard resident settings for QKV probes')
         if not a.raw:
             a.trace=True

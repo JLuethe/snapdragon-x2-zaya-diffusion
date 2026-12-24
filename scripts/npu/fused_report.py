@@ -1,5 +1,7 @@
 """Gate private QKV traces on device evidence and export aggregate errors only."""
 import argparse
+import csv
+from scripts.compare import MODES,requests
 from collections import Counter
 import json
 from pathlib import Path
@@ -87,7 +89,7 @@ def isolated(cpu,trial):
 
 
 def mismatch(actual,ref):
-    if actual['prompt']!=ref['prompt'] or actual['timing']['cache_n'] or actual['limit']>ref['limit']:
+    if actual['prompt']!=ref['prompt'] or actual['timing']['cache_n'] or ref['timing']['cache_n'] or actual['limit']>ref['limit']:
         raise ValueError('unmatched request')
     a,b=actual['tokens'],ref['tokens'][:actual['limit']]
     for pos,(u,v) in enumerate(zip(a,b),1):
@@ -131,7 +133,7 @@ def schedule(folder,layers,mode):
 
 
 def regression(run,ref):
-    if len(run)!=14 or [(r['case'],r['limit']) for r in run]!=[(r['case'],r['limit']) for r in ref]:
+    if any([(r.get('case'),r.get('limit')) for r in records]!=requests(True) for records in (run,ref)):
         raise ValueError('incomplete regression suite')
     differences={}
     for actual,control in zip(run,ref):
@@ -141,13 +143,36 @@ def regression(run,ref):
     return dict(matches=14-len(differences),first_delta=differences)
 
 
+def historical(mode):
+    """Pin known failures by request identity, including repeated sequence limits."""
+    if mode not in MODES:
+        raise ValueError('unknown mode')
+    with (OUT/'raw.csv').open() as stream:
+        saved=[r for r in csv.DictReader(stream) if r['trial']=='standard-'+mode]
+    if [(r['case'],int(r['limit'])) for r in saved]!=requests(True):
+        raise ValueError('invalid historical suite')
+    return {f"{r['case']}-{r['limit']}":int(r['first_delta_cpu']) for r in saved
+            if int(r['first_delta_cpu'])}
+
+
+def transitions(before,after):
+    shared=before.keys() & after.keys()
+    return dict(recovered=sorted(before.keys()-after.keys()),
+                regressed=sorted(after.keys()-before.keys()),
+                unresolved=sorted(shared),
+                earlier=sorted(k for k in shared if isinstance(after[k],int)
+                               and isinstance(before[k],int) and after[k]<before[k]))
+
+
 def probe(name):
     folder=BASE/name
     config=json.loads((folder/'config.json').read_text())
     run=check(name)
     if config.get('raw'):
-        return dict(mode=config['mode'],layers=config['fused_layers'],profiled_calls=None,
-                    small_buffers=config['small_buffers'],**regression(run,rows('raw-cpu')))
+        score=regression(run,rows('raw-cpu'))
+        changes=transitions(historical(config['mode']),score['first_delta'])
+        return dict(mode=config['mode'],layers=config['fused_layers'] or 0,profiled_calls=None,
+                    small_buffers=config['small_buffers'],vs_archive=changes,**score)
     if not config['fused_probe'] or [(r['case'],r['limit']) for r in run]!=CASES:
         raise ValueError('incomplete trial')
     layers=config['fused_layers'] or 0
@@ -164,6 +189,24 @@ def probe(name):
                 small_buffers=config['small_buffers'],first_delta=differences)
 
 
+def compare_controls(summaries):
+    controls={}
+    for record in summaries:
+        if record['profiled_calls'] is not None or record['layers']:
+            continue
+        key=record['mode'],record['small_buffers']
+        if key in controls:
+            raise ValueError('ambiguous full-suite control')
+        controls[key]=record['first_delta']
+    for record in summaries:
+        if record['profiled_calls'] is not None or not record['layers']:
+            continue
+        key=record['mode'],record['small_buffers']
+        if key not in controls:
+            raise ValueError('include a raw control with matching mode and buffer policy')
+        record['vs_control']=transitions(controls[key],record['first_delta'])
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--isolated',nargs=2,type=Path)
@@ -175,5 +218,6 @@ if __name__=='__main__':
         print(record)
     if args.trials:
         summaries=[probe(name) for name in args.trials]
+        compare_controls(summaries)
         print(summaries)
         (OUT/'fused-predictions.json').write_text(json.dumps(summaries,indent=2)+'\n')

@@ -85,3 +85,9 @@ python3 -m scripts.npu.fused_report candidate-1-none
 ```
 
 Pass all completed trial names together when exporting the final aggregate. Keep SDK files, private builds, traces and prompt data local.
+
+### Reading a full-suite result
+
+Include one standard raw control per decoding mode and buffer setting in the same report command as the raw candidates. For a smaller-buffer control use the same strict options as the candidate with `--small-buffers --raw` and omit `--fused-dir` and `--fused-layers`. The report rejects missing or ambiguous controls. A short probe cannot stand in for a full control.
+
+The `vs_archive` comparison tracks the 19 [previous failures](results/npu/raw.csv) across 42 requests. The `vs_control` comparison isolates changes against the supplied control. Each lists recovered, newly regressed and unresolved requests, plus unresolved cases that diverged earlier. Review both comparisons even if the total number of matches is unchanged. Recovery requires matching the entire CPU token stream and stop reason at the original limit.
