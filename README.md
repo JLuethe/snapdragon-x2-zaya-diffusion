@@ -79,6 +79,19 @@ The first command should exit 1 for the inspected revision. Exit 0 means the exp
 2. Connect on-device draft verification to live sampling and test rollback and end-of-sequence handling.
 3. Audit remaining CPU computation and compare performance again once output agreement improves.
 
+## Acknowledgments
+
+Thank you to everyone whose work made this Snapdragon experiment possible.
+
+- [Zyphra](https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion) for releasing ZAYA and the original weights, including the draft tensors we recovered for these GGUFs.
+- NVIDIA Research and the authors of [TiDAR](https://arxiv.org/abs/2511.08923) for showing how one model can draft in parallel and verify tokens from left to right.
+- [@varun10221](https://github.com/varun10221) for implementing [TiDAR decoding for ZAYA in llama.cpp](https://github.com/ggml-org/llama.cpp/pull/35031).
+- The [llama.cpp](https://github.com/ggml-org/llama.cpp) and [ggml](https://github.com/ggml-org/ggml) contributors for the inference runtime and tensor operations we built on.
+- Qualcomm and the Hexagon development community for the tools and software that made it possible to write and profile custom NPU kernels.
+- The ARM64 Linux and wider open-source communities for the drivers, build tools and shared knowledge that helped get this running on the Zenbook.
+
+I used OpenAI Codex to help build the experimental ARM64 runtime, develop the HVX kernel and compare the results against CPU decoding.
+
 ## License
 
 The [MIT license](LICENSE) covers original project code and documentation. Zyphra distributes the [source weights](https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion) under Apache 2.0. Third-party software and weights retain their own terms.

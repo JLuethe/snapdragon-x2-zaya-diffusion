@@ -75,6 +75,21 @@ For a first run, use ordinary Q4_K_M decoding on CPU. The NPU experiments requir
 
 The [GitHub project](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion) includes [per-request results](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion/tree/main/results), [build instructions](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion/blob/main/REPRODUCE.md) and [file checksums](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion/blob/main/results/SHA256SUMS).
 
+## Acknowledgments
+
+Thank you to everyone whose work made this Snapdragon experiment possible.
+
+- [Zyphra](https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion) for releasing ZAYA and the original weights, including the draft tensors we recovered for these GGUFs.
+- NVIDIA Research and the authors of [TiDAR](https://arxiv.org/abs/2511.08923) for showing how one model can draft in parallel and verify tokens from left to right.
+- [@varun10221](https://github.com/varun10221) for implementing [TiDAR decoding for ZAYA in llama.cpp](https://github.com/ggml-org/llama.cpp/pull/35031).
+- The [llama.cpp](https://github.com/ggml-org/llama.cpp) and [ggml](https://github.com/ggml-org/ggml) contributors for the inference runtime and tensor operations we built on.
+- Qualcomm and the Hexagon development community for the tools and software that made it possible to write and profile custom NPU kernels.
+- The ARM64 Linux and wider open-source communities for the drivers, build tools and shared knowledge that helped get this running on the Zenbook.
+
+I used OpenAI Codex to help build the experimental ARM64 runtime, develop the HVX kernel and compare the results against CPU decoding.
+
 ## Source and license
 
 The conversion uses [Zyphra’s original checkpoint](https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion/tree/78515d407392a24f39c3791254ec3e149de85153) under Apache 2.0. See the [original model card](https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion) for training, evaluation and intended use.
+
+The [MIT license](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion/blob/main/LICENSE) covers the original project code and documentation on GitHub. The GGUF weights here retain the [Apache 2.0 license](https://huggingface.co/Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF/blob/main/LICENSE).
