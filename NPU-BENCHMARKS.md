@@ -1,6 +1,6 @@
 # A16 measurement record
 
-**Device testing paused.** See the [FastRPC mapping failure and memory-pressure stop](NPU-BLOCKERS.md#hardware-stop-on-23-december-2026). Measurements predate the single-attempt host build.
+The rebuilt single-attempt plugins passed [five post-reboot probes](NPU-PROGRESS.md#post-reboot-validation). The original mapping failure remains unexplained. Throughput measurements predate the rebuild.
 
 Snapdragon X2 Elite Extreme, Linux ARM64, 48 GB shared memory. The earlier [projection-only results](results/hexagon-timing) and [consistency suite](results/hexagon-consistent) are preserved separately. These are exploratory Q4_K_M measurements. The 12 performance cores remain the fastest tested configuration.
 

@@ -141,3 +141,15 @@ class NpuEvidence(unittest.TestCase):
                     check_device_access()
         with patch('scripts.npu.run.os.access', return_value=True):
             check_device_access()
+
+    def test_postboot_evidence(self):
+        probes=json.loads((BASE/'postboot.json').read_text())
+        reference=json.loads((BASE/'profiles.json').read_text())['queue-none']['tokens']
+        self.assertEqual(len(probes),5)
+        for trial in probes.values():
+            self.assertEqual(trial['tokens'],reference)
+            self.assertEqual(trial['cpu_nodes'],0)
+            self.assertEqual(trial['timed_blocks'],40)
+            self.assertEqual(trial['backend_samples'],9)
+        self.assertEqual(probes['postboot-experts-draft-tidar-sf']['expert_hvx_calls'],480)
+        self.assertEqual(probes['postboot-queue-draft-tidar-sf']['queue_pairs'],22)

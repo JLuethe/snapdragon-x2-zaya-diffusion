@@ -24,7 +24,7 @@ Pip’s story takes a turn at “a”. ZAYA keeps three guesses, adds “two” 
 
 The experimental `./run-zaya --npu-only` launcher rejects CPU graph computation and host sampling. Short hardware probes recorded all forty blocks and greedy selection on HTP0 in ordinary and both TiDAR modes. Raw completions still diverge. Full numerical correctness and zero host model computation remain open. The twelve performance cores are faster on the current chat benchmark.
 
-Device testing paused after a [FastRPC mapping failure](NPU-BLOCKERS.md#hardware-stop-on-23-december-2026). The rebuilt plugins have passed build checks only.
+The rebuilt single-attempt plugins passed [five post-reboot probes](NPU-PROGRESS.md#post-reboot-validation). The original mapping failure remains unexplained. Throughput measurements predate the rebuild.
 
 ### Projection-only hybrid
 

@@ -1,0 +1,108 @@
+{
+  "postboot-none": {
+    "tokens": [
+      108,
+      11634,
+      5484,
+      236764,
+      32858,
+      532,
+      15943,
+      236764,
+      1441
+    ],
+    "cpu_nodes": 0,
+    "htp_nodes": 30388,
+    "sampled_peak_c": 43.6,
+    "timed_blocks": 40,
+    "backend_samples": 9,
+    "dsp_batches": 18,
+    "argmax_events": 18,
+    "expert_hvx_calls": 642
+  },
+  "postboot-draft-tidar": {
+    "tokens": [
+      108,
+      11634,
+      5484,
+      236764,
+      32858,
+      532,
+      15943,
+      236764,
+      1441
+    ],
+    "cpu_nodes": 0,
+    "htp_nodes": 35295,
+    "sampled_peak_c": 49.0,
+    "timed_blocks": 40,
+    "backend_samples": 9,
+    "dsp_batches": 31,
+    "argmax_events": 78,
+    "expert_hvx_calls": 80
+  },
+  "postboot-draft-tidar-sf": {
+    "tokens": [
+      108,
+      11634,
+      5484,
+      236764,
+      32858,
+      532,
+      15943,
+      236764,
+      1441
+    ],
+    "cpu_nodes": 0,
+    "htp_nodes": 23634,
+    "sampled_peak_c": 46.7,
+    "timed_blocks": 40,
+    "backend_samples": 9,
+    "dsp_batches": 22,
+    "argmax_events": 76,
+    "expert_hvx_calls": 0
+  },
+  "postboot-queue-draft-tidar-sf": {
+    "tokens": [
+      108,
+      11634,
+      5484,
+      236764,
+      32858,
+      532,
+      15943,
+      236764,
+      1441
+    ],
+    "cpu_nodes": 0,
+    "htp_nodes": 23634,
+    "sampled_peak_c": 48.2,
+    "timed_blocks": 40,
+    "backend_samples": 9,
+    "dsp_batches": 22,
+    "argmax_events": 76,
+    "expert_hvx_calls": 0,
+    "queue_pairs": 22
+  },
+  "postboot-experts-draft-tidar-sf": {
+    "tokens": [
+      108,
+      11634,
+      5484,
+      236764,
+      32858,
+      532,
+      15943,
+      236764,
+      1441
+    ],
+    "cpu_nodes": 0,
+    "htp_nodes": 23634,
+    "sampled_peak_c": 52.9,
+    "timed_blocks": 40,
+    "backend_samples": 9,
+    "dsp_batches": 22,
+    "argmax_events": 76,
+    "expert_hvx_calls": 480
+  }
+}

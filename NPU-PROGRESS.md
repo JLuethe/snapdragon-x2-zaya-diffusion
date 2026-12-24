@@ -40,8 +40,8 @@
 - [x] Obtain top-five scores on the same forced prefixes. Reproduce the sequence ranking reversal between incremental decode and batched evaluation.
 - [x] Confirm that requesting pre-sampling probabilities triggers the strict sampler refusal and exit 78.
 - [x] Identify the two-tap CCA projection as a hot single-token path. Prototype a batched view of both taps. Verify the indexing independently on CPU.
-- [x] Investigate the [FastRPC mapping stop](NPU-BLOCKERS.md#hardware-stop-on-23-december-2026) and compile single-attempt host plugins. No further DSP run.
-- [ ] Resolve mapping lifetime and memory pressure. Validate the rebuilt host libraries, then measure CCA on device only after safety checks. Capture matched incremental states for the raw boundaries before promoting any experimental dispatch.
+- [x] Investigate the [FastRPC mapping stop](NPU-BLOCKERS.md#hardware-stop-on-23-december-2026) and compile single-attempt host plugins. No further DSP run before reboot.
+- [ ] Resolve mapping lifetime and memory pressure. Measure CCA on device only after safety checks. Capture matched incremental states for the raw boundaries before promoting any experimental dispatch.
 
 ## Pre-reboot handoff · 23 December 2026
 
@@ -53,3 +53,26 @@ The server was stopped and the FastRPC module reference count was zero. All 16 o
 2. Review the [mapping failure](NPU-BLOCKERS.md#hardware-stop-on-23-december-2026). Start with one isolated small-buffer mapping and teardown diagnostic. Check the return status and reference count before loading weights. Stop on any failure. A reboot alone does not establish that the issue is fixed.
 3. Validate the standard single-attempt plugin before trying either optimization. Compare the nine-token ordinary probe to the [saved IDs and device counters](results/npu/profiles.json), then check both TiDAR paths separately.
 4. Investigate the [raw differences](results/npu/raw.csv) using incremental captures at sequence token 11 and long-prompt token 2. Keep the expert policy and paired convolution experimental until they pass independent correctness checks.
+
+## Post-reboot validation
+
+After the reboot, the non-secure CDSP node was root-only. The capability query failed and the backend selected v73. Restoring temporary read/write access for the local account allowed detection of v81. The new device preflight now checks access before initialization.
+
+A direct 1,024-element ADD matched every expected result. The v81 log showed 36,589 cycles, a 12,288-byte tensor buffer and a 2 MiB backing mapping that was unmapped at teardown. The [five subsequent model probes](results/npu/postboot.json) each matched the same nine CPU tokens from an eight-token prompt. Each recorded all 40 layer weight sets, nine backend samples and zero active CPU graph nodes. FastRPC references returned to zero after each process. The highest sensor sample was 52.9 °C.
+
+The standard plugin passed ordinary, two-forward and single-forward modes. The queue and expert variants passed single-forward. Queue profiling counted 22 successful write/read pairs. The expert variant recorded 480 HVX expert calls. These instrumented probes do not establish a throughput improvement, unrestricted zero fallback or a permanent fix for the earlier mapping failure. The paired convolution variant was excluded. Raw agreement remains open.
+
+To reproduce, first run the [access and small-buffer checks](NPU-PLAN.md#post-boot-access-check). For each trial below, run one command at a time and inspect the guard, output and reference count before continuing. Use fresh trial directories. The reducer reads the original trial names.
+
+```bash
+postboot_probe() {
+    python3 scripts/npu/run.py "$1" --target resident --layout --math fp16 --strict --sampling \
+        --trace --cases sequence --width 8 --tokens 9 "${@:2}"
+}
+postboot_probe postboot-none --mode none
+postboot_probe postboot-draft-tidar --mode draft-tidar
+postboot_probe postboot-draft-tidar-sf --mode draft-tidar-sf
+postboot_probe postboot-queue-draft-tidar-sf --mode draft-tidar-sf --queue
+postboot_probe postboot-experts-draft-tidar-sf --mode draft-tidar-sf --experts
+python3 scripts/npu/recovery.py
+```
