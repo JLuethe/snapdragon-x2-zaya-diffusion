@@ -72,4 +72,4 @@ python3 -m scripts.npu.timeline
 python3 -m scripts.npu.rollback_report
 ```
 
-Next, replay layer-zero input scaling, normalization and Q/K/V with the same unrounded embedding at widths 1 and 8. Keep the two independent questions separate. Which arithmetic change reverses the long-prompt margin, and which batch-sensitive operation changes the first post-prefill state? A custom kernel needs evidence of a reproducible improvement before promotion.
+The [layer-zero replay](NPU-LAYER0.md) now covers scaling, normalization and Q/K/V on matched inputs. Keep the two independent questions separate. Which arithmetic change reverses the long-prompt margin, and which batch-sensitive operation changes the first post-prefill state? A custom kernel needs evidence of a reproducible improvement before promotion.

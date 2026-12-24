@@ -104,3 +104,10 @@ python3 scripts/npu/recovery.py
 - [x] Trace layer-zero updates at lengths 29–39 and force [all eight acceptance lengths](results/npu/rollback.csv) through both live TiDAR paths on the sequence prompt.
 - [ ] Validate the revised flat-table cleanup on device in a separate investigation. The full-model attempt crashed during shutdown. [Evidence and outstanding checks](NPU-CORRECTNESS-RESULTS.md)
 - [ ] Resolve the ranking changes, test EOS and held-out prompts, and reach 42/42 against the frozen CPU reference. No new policy was promoted.
+
+## Layer-zero projection replay
+
+- [x] Compare [scaling, RMS normalization and Q/K/V](NPU-LAYER0.md) at widths 1, 8 and 16. Separate mathematical dot-product error from CPU runtime agreement.
+- [x] Exercise HMX and HVX on cancellation and midpoint sums. The internal accumulator width remains unknown.
+- [x] Build two private HVX reductions and test the FP32 version on 64 held-out rows. [Aggregate results](results/npu/layer0.json)
+- [ ] Reduce temporary storage and test whether a layer substitution improves the actual ranking margins. The prototype remains isolated. No change to the 23/42 control score.
