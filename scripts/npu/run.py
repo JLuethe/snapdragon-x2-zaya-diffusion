@@ -55,6 +55,12 @@ def request(url, pid, ids, limit):
                 timing=timing)
 
 
+def check_device_access():
+    for path in ('/dev/fastrpc-cdsp', '/dev/dri/renderD128'):
+        if not os.access(path, os.R_OK | os.W_OK):
+            raise PermissionError(f'Read/write access required for {path}. Check device permissions after reboot.')
+
+
 def trial(args, out):
     env = os.environ.copy()
     for k in list(env):
@@ -64,6 +70,7 @@ def trial(args, out):
         env.pop(k, None)
     device = args.target != 'cpu'
     if device:
+        check_device_access()
         htp = ROOT/'local/hexagon'
         rpc = Path(env.get('FASTRPC_LIB', ROOT.parent/'X2-NVIDIA-Nemotron-Labs-Dory2.0/.local/v04/rpc-lib')).resolve()
         variant = 'experts' if args.experts else ('queue' if args.queue else 'standard')

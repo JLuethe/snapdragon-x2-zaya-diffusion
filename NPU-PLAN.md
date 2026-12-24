@@ -96,3 +96,9 @@ guard_build c++ -O2 -std=c++17 -Ilocal/llama/ggml/include scripts/npu/check-cca.
     -Lbuild/bin -lggml-cpu -lggml-base -Wl,-rpath,"$PWD/build/bin" -o local/npu/check-cca
 guard_build local/npu/check-cca
 ```
+
+## Post-boot access check
+
+Before device initialization, the experimental launcher checks for read and write access to the non-secure CDSP and the render node. Temporary device permissions can disappear on reboot. A denied capability query can lead the backend to select v73 on this v81 machine. Stop there and check permissions. Do not override the architecture or open the secure device.
+
+Once access and guard conditions are confirmed, `scripts/npu/map-check.sh` runs one guarded diagnostic with the single-attempt standard plugin. It sends two 1,024-element vectors directly to HTP0 and checks the sum, a positive-cycle DSP event and the FastRPC reference count after process exit. It loads no model. Inspect the private diagnostic log for the v81 session and buffer lifecycle before continuing. A small-buffer pass alone cannot establish that a full model mapping works.

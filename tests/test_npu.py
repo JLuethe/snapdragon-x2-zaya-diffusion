@@ -131,3 +131,13 @@ class NpuEvidence(unittest.TestCase):
                 self.assertIn('throw error',code)
                 self.assertIn('ZAYA single-attempt buffer mapping failed',code)
                 self.assertNotIn('retrying',code)
+
+    def test_access_before_device_init(self):
+        from unittest.mock import patch
+        from scripts.npu.run import check_device_access
+        for missing in ('/dev/fastrpc-cdsp', '/dev/dri/renderD128'):
+            with patch('scripts.npu.run.os.access', side_effect=lambda path, mode: path != missing):
+                with self.assertRaisesRegex(PermissionError, missing):
+                    check_device_access()
+        with patch('scripts.npu.run.os.access', return_value=True):
+            check_device_access()
