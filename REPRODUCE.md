@@ -18,6 +18,23 @@ cmake --build build --target llama-quantize llama-server -j 2
 build/bin/llama-server --help | grep tidar
 ```
 
+## Download one published GGUF
+
+Use the Hugging Face CLI and choose one filename. The conversion step below is optional when using these files. The project checksums include the `models/` prefix.
+
+```sh
+repo=Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF
+model=ZAYA1.5-8B-Diffusion-TiDAR-Q4_K_M.gguf
+# For the reference run, use this instead
+# model=ZAYA1.5-8B-Diffusion-TiDAR-BF16.gguf
+hf download "$repo" "$model" --local-dir models
+grep -F "  models/$model" results/SHA256SUMS | sha256sum -c -
+python3 scripts/check_heads.py "models/$model"
+build/bin/llama-server -m "models/$model" -ngl 0 -t 4 -tb 4 -np 1 -c 4096 --host 127.0.0.1 --spec-type none
+```
+
+Use `--no-repack` for the BF16 reference. For experimentation, replace `--spec-type none` with `--spec-type draft-tidar --spec-draft-n-max 7` or `--spec-type draft-tidar-sf --spec-draft-n-max 7`. The local server binds to loopback. Stop with Ctrl+C before switching modes.
+
 ## Build the GGUF
 
 Use a converter environment with the pinned checkout's conversion dependencies. The lab environment uses CPU PyTorch 2.11.0, Transformers 4.57.6, NumPy 2.2.6 and sentencepiece 0.2.3. The downloader needs Python 3.11+ and huggingface_hub. Use a separate environment for the downloader if needed.
@@ -56,3 +73,13 @@ python3 scripts/report.py local/chat-test
 ```
 
 Chat mode requires Jinja2 and tokenizers. The BF16 comparison uses NumPy and the pinned checkout's gguf-py. Verify file identity with `sha256sum -c results/SHA256SUMS` when using the exact local artifacts.
+
+## BF16 chat check
+
+The test harness renders chat inputs using the pinned source tokenizer and template. Download `tokenizer.json` and `chat_template.jinja` if you skipped the full source download. Use the guard function above on the A16.
+
+```sh
+hf download Zyphra/ZAYA1.5-8B-Diffusion tokenizer.json chat_template.jinja --revision 78515d407392a24f39c3791254ec3e149de85153 --local-dir models/source
+guard_a16 python3 scripts/compare.py models/ZAYA1.5-8B-Diffusion-TiDAR-BF16.gguf local/bf16-chat --chat --no-repack
+python3 scripts/report.py local/bf16-chat
+```

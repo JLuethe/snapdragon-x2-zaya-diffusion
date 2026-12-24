@@ -2,6 +2,10 @@
 
 Can a Snapdragon X2 Elite Extreme finish a coding request faster by drafting and verifying several tokens at once? This independent project compares ordinary decoding with two TiDAR self-speculative modes on a 48 GB ASUS Zenbook A16 running ARM64 Linux.
 
+**Experimental weights** · [Q4_K_M (6.45 GB)](https://huggingface.co/Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF/resolve/main/ZAYA1.5-8B-Diffusion-TiDAR-Q4_K_M.gguf?download=true) · [BF16 reference (19.12 GB)](https://huggingface.co/Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF/resolve/main/ZAYA1.5-8B-Diffusion-TiDAR-BF16.gguf?download=true) · [SHA-256](results/SHA256SUMS) · [Run instructions](REPRODUCE.md#download-one-published-gguf)
+
+Start with Q4_K_M and ordinary decoding. Both TiDAR modes matched their respective baseline on three short chat prompts for each file. Three of 14 Q4_K_M raw requests diverged. BF16 has only been checked on the chat prompts.
+
 ## How ZAYA runs on Snapdragon
 
 [![Pip shows how ZAYA checks seven guesses, prepares 16 blanks for the next draft and runs on Snapdragon X2.](graphics/zaya-on-snapdragon.png)](graphics/zaya-on-snapdragon.png)
@@ -12,11 +16,11 @@ Pip’s story takes a turn at “a”. ZAYA keeps three guesses, adds “two” 
 
 [CPU build and test instructions](REPRODUCE.md) · [Experiment plan](PLAN.md) · [Hugging Face model card](https://huggingface.co/Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF) · [Upstream model](https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion)
 
-**[First CPU results](results/README.md) • 23 December 2026** — The ARM64 server runs all three modes. On four lower-frequency cores, ordinary decoding reached 37.1–37.5 tokens/s on three short chat prompts. Both TiDAR modes matched those outputs and ran slower. Three raw completion cases diverged, so the GGUF remains local pending investigation.
+**[First CPU results](results/README.md) • 23 December 2026** — The ARM64 server runs all three modes. On four lower-frequency cores, ordinary decoding reached 37.1–37.5 tokens/s on three short chat prompts. Both TiDAR modes matched those outputs and ran slower. These rates are for Q4_K_M. The BF16 run used different repacking settings.
 
 ## Run on the prepared A16
 
-From this checkout, run `./run-zaya` and open [the local server](http://127.0.0.1:8080). The launcher uses the sibling HexEngine lab guard, requires AC power and stops after two hours or at the thermal cutoff. Stop it earlier with Ctrl+C. To test speculation, use `./run-zaya draft-tidar` or `./run-zaya draft-tidar-sf` instead. New checkouts need the [build and conversion steps](REPRODUCE.md).
+From this checkout, run `./run-zaya` and open [the local server](http://127.0.0.1:8080). The launcher uses the sibling HexEngine lab guard, requires AC power and stops after two hours or at the thermal cutoff. Stop it earlier with Ctrl+C. To test speculation, use `./run-zaya draft-tidar` or `./run-zaya draft-tidar-sf` instead. New checkouts need the [runtime build and Q4_K_M download](REPRODUCE.md).
 
 ## Check the weights
 
@@ -26,7 +30,7 @@ Run with Python 3.10+ and its standard library. The first command requests only 
 
 ```sh
 python3 scripts/check_heads.py
-python3 scripts/check_heads.py models/zaya-tidar-q4_k_m.gguf
+python3 scripts/check_heads.py models/ZAYA1.5-8B-Diffusion-TiDAR-Q4_K_M.gguf
 ```
 
 The first command should exit 1 for the inspected revision. Exit 0 means the expected names, architecture, block size and head dimensions passed. Numerical correctness and actual drafting still require runtime tests. The checker stops if the header exceeds 16 MiB.
@@ -36,7 +40,7 @@ The first command should exit 1 for the inspected revision. Exit 0 means the exp
 1. Replay the three divergent raw requests and compare logits before and after draft rejection.
 2. Compare BF16 and Q4_K_M under matched settings. Check longer chat prompts and exact output boundaries.
 3. Profile the cost of verification and draft projection before choosing any Hexagon or Adreno work.
-4. Publish the GGUF after resolving the correctness questions and documenting reproducible launch settings.
+4. Update the experimental release notes as the comparison expands.
 
 ## License
 
