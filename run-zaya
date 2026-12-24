@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Local A16 launcher. Reuse the lab guard when installed alongside this repo.
+set -euo pipefail
+cd "$(dirname "$0")"
+mode=${1:-none}
+case "$mode" in
+    none|draft-tidar|draft-tidar-sf) ;;
+    *) echo "Usage: ./run-zaya [none|draft-tidar|draft-tidar-sf]" >&2; exit 2 ;;
+esac
+model=models/ZAYA1.5-8B-Diffusion-TiDAR-Q4_K_M.gguf
+if [[ ! -x build/bin/llama-server || ! -f "$model" ]]; then
+    echo "Build the server and prepare the model with REPRODUCE.md first." >&2
+    exit 1
+fi
+guard=../snapdragon-x2-hexengine-lab/scripts/guard.py
+if [[ ! -f "$guard" ]]; then
+    echo "This A16 launcher requires the sibling snapdragon-x2-hexengine-lab checkout." >&2
+    exit 1
+fi
+exec python3 "$guard" --monitor-memory --stop-c 75 --growth-gib 1 --seconds 7200 -- \
+    taskset -c 0-3 build/bin/llama-server -m "$model" -t 4 -tb 4 -ngl 0 \
+    -np 1 -c 4096 --host 127.0.0.1 --port 8080 --spec-type "$mode" --spec-draft-n-max 7

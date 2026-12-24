@@ -19,12 +19,33 @@ CASES = {
 }
 
 
+def chat_prompts():
+    from jinja2.sandbox import ImmutableSandboxedEnvironment
+    from tokenizers import Tokenizer
+
+    root = Path("models/source")
+    template = ImmutableSandboxedEnvironment(trim_blocks=True, lstrip_blocks=True).from_string(
+        (root / "chat_template.jinja").read_text())
+    tokenizer = Tokenizer.from_file(str(root / "tokenizer.json"))
+    prompts = {}
+    for name, text in CASES.items():
+        rendered = template.render(messages=[dict(role="user", content=text)], tools=None,
+                                   bos_token="<bos>", enable_thinking=False,
+                                   add_generation_prompt=True)
+        prompts[name] = tokenizer.encode(rendered, add_special_tokens=False).ids
+        if prompts[name][0] != 2 or prompts[name][1] == 2:
+            raise ValueError("Expected a single BOS")
+    return prompts
+
+
 def trial(args, mode):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     base = f"http://127.0.0.1:{port}"
     switches = [] if mode == "none" else ["--spec-draft-n-max", "7"]
+    if args.no_repack:
+        switches.append("--no-repack")
     cmd = [args.server, "-m", args.model, "--host", "127.0.0.1", "--port", str(port),
            "-ngl", "0", "-t", str(args.threads), "-tb", str(args.threads), "-c", "4096",
            "-np", "1", "--spec-type", mode, *switches]
@@ -49,7 +70,7 @@ def trial(args, mode):
                 cases += [("sequence", n) for n in (1, 7, 8, 15, 16, 17, 128)]
                 cases += [(k, 48) for k in ("prose", "repeat", "long", "python")]
             for key, limit in cases:
-                body = dict(prompt=CASES[key], n_predict=limit, temperature=0, seed=17,
+                body = dict(prompt=args.prompts[key], n_predict=limit, temperature=0, seed=17,
                             repeat_penalty=1.0, cache_prompt=False, return_tokens=True)
                 req = urllib.request.Request(base + "/completion", json.dumps(body).encode(),
                                              {"Content-Type": "application/json"})
@@ -87,8 +108,12 @@ def main():
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--modes", nargs="+", choices=MODES, default=MODES)
+    parser.add_argument("--chat", action="store_true", help="Use the pinned template and tokenizer")
+    parser.add_argument("--no-repack", action="store_true")
     args = parser.parse_args()
+    args.prompts = chat_prompts() if args.chat else CASES
     args.out.mkdir(parents=True, exist_ok=False)
+    (args.out / "inputs.json").write_text(json.dumps(args.prompts, indent=2))
     results = {}
     failures = []
     for mode in args.modes:

@@ -5,7 +5,7 @@ import unittest
 from scripts.check_heads import inspect
 
 
-def header(rank=256, block=16, heads=True):
+def header(rank=256, block=16, heads=True, pad=()):
     def string(s):
         return struct.pack("<Q", len(s)) + s
 
@@ -17,13 +17,15 @@ def header(rank=256, block=16, heads=True):
     data += string(b"general.architecture") + struct.pack("<I", 8) + string(b"zaya1")
     data += string(b"zaya1.block_size") + struct.pack("<II", 4, block)
     for name, width in tensors:
-        data += string(name) + struct.pack("<IQQIQ", 2, width, 262147, 1, 0)
+        data += string(name) + struct.pack("<IQQ" + "Q" * len(pad) + "IQ", 2 + len(pad), width, 262147, *pad, 1, 0)
     return io.BytesIO(data)
 
 
 class TestHeader(unittest.TestCase):
     def test_layout(self):
         self.assertTrue(inspect(header()))
+        self.assertTrue(inspect(header(pad=(1, 1))))
+        self.assertFalse(inspect(header(pad=(2, 1))))
         self.assertFalse(inspect(header(rank=128)))
         self.assertFalse(inspect(header(block=8)))
         self.assertFalse(inspect(header(heads=False)))

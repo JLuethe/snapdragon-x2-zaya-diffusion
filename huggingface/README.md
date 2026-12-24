@@ -9,11 +9,11 @@ tags:
 
 # ZAYA 1.5 Diffusion for Snapdragon X2
 
-**Pre-release • No weights are available here yet.** This independent research project is preparing a GGUF conversion for ARM64 Linux on the ASUS Zenbook A16 with Snapdragon X2 Elite Extreme and 48 GB of shared memory.
+**Pre-release • No weights are available here yet.** This independent research project has tested a local GGUF conversion for ARM64 Linux on the ASUS Zenbook A16 with Snapdragon X2 Elite Extreme and 48 GB of shared memory.
 
 The goal is to preserve the diffusion output layer and Markov head so the same checkpoint can be used for ordinary decoding and both TiDAR decoding modes in [llama.cpp PR #35031](https://github.com/ggml-org/llama.cpp/pull/35031).
 
-The [project repository](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion) contains the header check and experiment plan. No Snapdragon performance or accuracy results are available yet.
+The [project repository](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion) contains the header check and experiment plan. [Initial A16 measurements](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion/tree/main/results) show that both TiDAR modes accepted drafts and agreed with ordinary greedy decoding on three short chat prompts. They ran slower on four CPU threads. Both differed from ordinary decoding on three of 14 raw completion requests. The local 6.45 GB conversion remains under investigation.
 
 ## Release criteria
 

@@ -37,3 +37,22 @@ python3 scripts/compare.py models/ZAYA1.5-8B-Diffusion-TiDAR-Q4_K_M.gguf local/s
 ```
 
 Choose a fresh output directory for each run. The driver starts one loopback server at a time. It uses raw completion prompts, temperature zero, four threads, one slot, a 4096-token context and no GPU layers. Each mode receives the same three prompts. Inspect the JSONL files for tokens, elapsed time, server timings and draft counts. The process fails on missing speculation, server errors, or a token or stop-reason mismatch against the ordinary run. Use `--full` for output boundaries, repetition and a longer context. The short checks diagnose correctness and cannot establish a general speedup.
+
+## A16 validation runs
+
+The first six-job compilation reached the 75°C guard limit and was stopped. The build finished with two jobs on cores 0–4. The successful conversion ran on cores 0–3 with two quantizer threads. For A16 hardware runs, apply the guard from the sibling [HexEngine lab](https://github.com/JLuethe/snapdragon-x2-hexengine-lab). With the converter environment active, run the following from the project root. The raw and no-repack comparisons currently exit 1 on the documented output differences. Run each independently.
+
+```sh
+guard_a16() {
+  python3 ../snapdragon-x2-hexengine-lab/scripts/guard.py --monitor-memory \
+    --stop-c 75 --growth-gib 1 --seconds 7200 -- taskset -c 0-3 "$@"
+}
+guard_a16 python3 scripts/verify_bf16.py
+model=models/ZAYA1.5-8B-Diffusion-TiDAR-Q4_K_M.gguf
+guard_a16 python3 scripts/compare.py "$model" local/chat-test --chat
+guard_a16 python3 scripts/compare.py "$model" local/raw-test --full
+guard_a16 python3 scripts/compare.py "$model" local/control-test --no-repack
+python3 scripts/report.py local/chat-test
+```
+
+Chat mode requires Jinja2 and tokenizers. The BF16 comparison uses NumPy and the pinned checkout's gguf-py. Verify file identity with `sha256sum -c results/SHA256SUMS` when using the exact local artifacts.

@@ -53,6 +53,9 @@ def inspect(stream):
         if not 1 <= dims <= 4:
             raise ValueError("Bad tensor dimension count")
         shape = tuple(number("Q") for _ in range(dims))
+        # llama-quantize may pad a matrix with trailing singleton axes.
+        while len(shape) > 2 and shape[-1] == 1:
+            shape = shape[:-1]
         dtype = number()
         read(8)
         if name in HEADS or name == "token_embd.weight":

@@ -2,6 +2,8 @@
 
 Research plan • 23 December 2026 • ASUS Zenbook A16 UX3607OA • X2 Elite Extreme • 48 GB • Omarchy ARM64
 
+**Progress** — [First A16 runs](results/README.md) completed on four lower-frequency cores for thermal headroom. Ordinary decoding is the current default. Resolve the three raw mismatches before the timed benchmark.
+
 **Decision to make** — Can the A16 finish a single user's coding requests faster with ZAYA's built-in draft heads while preserving greedy output? Ship a reproducible CPU comparison first. A measured slowdown with a clear explanation is a useful result.
 
 [Zyphra's model card](https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion) reports 8.8B base parameters plus 0.67B in draft heads. Its 3.2 committed tokens per pass is a workload-specific result. If an ordinary step costs 40 ms and a speculative cycle commits 3.2 tokens, the entire cycle must take less than 128 ms to win. Substitute measured A16 numbers for both assumptions.
@@ -11,11 +13,11 @@ Research plan • 23 December 2026 • ASUS Zenbook A16 UX3607OA • X2 Elite Ex
 - [x] Inspect the local OpenCL lab stock checkout at `5ceda6d`. Its `conversion/zaya1.py` lines 81–83 discard both diffusion tensor families. Keep that tree intact.
 - [x] Review [llama.cpp PR #35031](https://github.com/ggml-org/llama.cpp/pull/35031) and [its proposed changes](https://github.com/ggml-org/llama.cpp/pull/35031/files). The PR was open at planning time. Its author expects two-forward to suit CPUs. Test both modes.
 - [x] Pin the [reviewed PR revision](https://github.com/ggml-org/llama.cpp/commit/2aefca1ff323eda6bf667344c5b63e90704ae706) at `2aefca1ff323eda6bf667344c5b63e90704ae706`.
-- [ ] Use an isolated checkout. Confirm the converter, server flags and tensor names at that SHA. Keep a patch file for any ARM64 fixes.
+- [x] Use an isolated checkout. Confirm the converter, server flags and tensor names at that SHA. Keep a patch file for any ARM64 fixes.
 - [x] Inspect the official Q4_K_M header. [Results and reproduction](README.md#check-the-weights) show that all three draft tensors and block-size metadata are absent.
 - [ ] Check any alternative conversion for the required names, tensor shapes and types before running it.
-- [ ] Recheck storage immediately before conversion. Allow about 18 GiB each for BF16 source and intermediate plus quantized output, caches and scratch. Plan for 55 GiB of working space above a 20 GiB reserve. Verify actual sizes before starting.
-- [ ] Convert the [pinned original checkpoint](https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion/tree/78515d407392a24f39c3791254ec3e149de85153) with the pinned converter, quantize to Q4_K_M with the matching build and recheck both headers. Record source revision, hashes, per-head precision and chat template. Preserve higher precision heads initially where supported.
+- [x] Recheck storage immediately before conversion. Allow about 18 GiB each for BF16 source and intermediate plus quantized output, caches and scratch. Plan for 55 GiB of working space above a 20 GiB reserve. Verify actual sizes before starting.
+- [x] Convert the [pinned original checkpoint](https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion/tree/78515d407392a24f39c3791254ec3e149de85153) with the pinned converter, quantize to Q4_K_M with the matching build and recheck both headers. Record source revision, hashes, per-head precision and chat template. Preserve higher precision heads initially where supported.
 
 ## 2. Establish a matched CPU comparison
 
@@ -23,7 +25,7 @@ Use the [X2 lab guard](https://github.com/JLuethe/snapdragon-x2-hexengine-lab/bl
 
 - [ ] Build Release CPU-only llama-server with native ARM optimizations. Record CMake cache, compiler, runtime SHA, CPU affinity and backend logs. Verify no unintended accelerator offload. Run the relevant upstream tests.
 - [ ] Use one binary and one head-complete file throughout. Start with 12 CPU threads, one server slot, 4096 context, loopback only and no GPU layers. Verify CPU topology before pinning. Keep batch, microbatch, KV types, attention, sampling and template identical.
-- [ ] Capture server help and confirm the proposed switches below. Run one row at a time with the common settings `-m MODEL.gguf -ngl 0 -t 12 -c 4096 -np 1 --host 127.0.0.1`. These flags come from the proposed implementation and have yet to be tested here.
+- [x] Capture server help and confirm the proposed switches below. Run one row at a time with the common settings `-m MODEL.gguf -ngl 0 -t 12 -c 4096 -np 1 --host 127.0.0.1`. Both modes accepted drafts in the four-thread tests.
 
 | Mode | Additional server flags | What to confirm |
 | --- | --- | --- |

@@ -4,7 +4,11 @@ Can a Snapdragon X2 Elite Extreme finish a coding request faster by drafting and
 
 [CPU build and test instructions](REPRODUCE.md) · [Experiment plan](PLAN.md) · [Model releases](https://huggingface.co/Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF) · [Upstream model](https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion)
 
-**Status • 23 December 2026** — The native ARM64 server and quantizer compile at commit `2aefca1`. The server advertises both TiDAR modes. Conversion and A16 inference benchmarks are pending. There are no published Snapdragon weights or speed claims yet.
+**[First CPU results](results/README.md) • 23 December 2026** — The ARM64 server runs all three modes. On four lower-frequency cores, ordinary decoding reached 37.1–37.5 tokens/s on three short chat prompts. Both TiDAR modes matched those outputs and ran slower. Three raw completion cases diverged, so the GGUF remains local pending investigation.
+
+## Run on the prepared A16
+
+From this checkout, run `./run-zaya` and open [the local server](http://127.0.0.1:8080). The launcher uses the sibling HexEngine lab guard, requires AC power and stops after two hours or at the thermal cutoff. Stop it earlier with Ctrl+C. To test speculation, use `./run-zaya draft-tidar` or `./run-zaya draft-tidar-sf` instead. New checkouts need the [build and conversion steps](REPRODUCE.md).
 
 ## Check the weights
 
@@ -21,12 +25,10 @@ The first command should exit 1 for the inspected revision. Exit 0 means the exp
 
 ## Next steps
 
-1. **Done.** Built the [pinned TiDAR branch](PLAN.md) in isolation on ARM64 and checked both server switches.
-2. Convert the original checkpoint with the diffusion heads intact. Check the BF16 and Q4_K_M headers, loader output and hashes.
-3. Run one CPU request per mode with identical weights. Confirm that both speculative modes attempt and verify drafts.
-4. Compare greedy token IDs and stop reasons, including rejected drafts and repeated requests. Resolve discrepancies before timing.
-5. Measure elapsed time per request, committed tokens per cycle, acceptance, memory and thermals. Report slowdowns as well as wins.
-6. Profile the largest cost before testing Hexagon or Adreno. Publish validated weights with provenance, checksums and reproduction instructions.
+1. Replay the three divergent raw requests and compare logits before and after draft rejection.
+2. Compare BF16 and Q4_K_M under matched settings. Check longer chat prompts and exact output boundaries.
+3. Profile the cost of verification and draft projection before choosing any Hexagon or Adreno work.
+4. Publish the GGUF after resolving the correctness questions and documenting reproducible launch settings.
 
 ## License
 
