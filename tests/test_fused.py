@@ -58,6 +58,15 @@ class FusedTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     report.probe('.')
 
+            cfg.update(fused_roles='qk',fused_probe=False,raw_sequence=True)
+            (self.path/'config.json').write_text(json.dumps(cfg))
+            run[:]=run[:1]
+            log.write_text(events.replace(self.event('v'),''))
+            self.assertEqual(report.probe('.')['profiled_calls'],2)
+            log.write_text(events)
+            with self.assertRaises(ValueError):
+                report.probe('.')
+
     def test_prefix(self):
         ref=dict(prompt=[1],limit=5,stop='eos',tokens=[2,3,4],timing=dict(cache_n=0))
         probe=dict(ref,limit=2,tokens=[2,3],stop='limit')

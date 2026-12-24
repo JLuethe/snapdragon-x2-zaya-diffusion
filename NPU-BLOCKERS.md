@@ -4,9 +4,9 @@
 
 The standard single-attempt control failed to map 966,787,072 bytes during startup. Kernel and host logs agree. The server aborted before any timed DSP operation or response. FastRPC references returned to zero. The guard recorded 54.3 °C peak in 10.21 seconds. A previous [successful run](results/npu/mapping.json) mapped this size three times. The cause remains open. Hardware trials stopped without retry.
 
-The separately authorized [512 MiB recovery check](results/npu/recovery.json) also stopped during startup. All 16 weight allocations matched the [offline plan](results/npu/packing.json). FastRPC mapped 450, 430 and 400 MiB, then rejected 398 MiB. The kernel confirmed the failure. The guard recorded 55.6 °C in 11.01 seconds. FastRPC references returned to zero. No timed DSP operation or prediction was recorded. No further hardware attempt followed.
+The separately authorized [512 MiB recovery check](results/npu/recovery.json) also stopped during startup. All 16 weight allocations matched the [offline plan](results/npu/packing.json). FastRPC mapped 450, 430 and 400 MiB, then rejected 398 MiB. The kernel confirmed the failure. The guard recorded 55.6 °C in 11.01 seconds. FastRPC references returned to zero. No timed DSP operation or prediction was recorded. Testing stopped until the next reboot.
 
-This rules out the 922 MiB request as a necessary condition for failure. It leaves the mapping lifetime and available device address space unresolved. Preserve the current evidence and use a clean boot before another authorized control. Reproduce the aggregate locally with `python3 -m scripts.npu.recovery_report` without opening FastRPC.
+This rules out the 922 MiB request as a necessary condition for failure. It leaves the mapping lifetime and available device address space unresolved. After reboot and access restoration the guarded ADD check and standard packing control succeeded. The original cause is still open. See [live results](NPU-FUSED.md). Reproduce the aggregate locally with `python3 -m scripts.npu.recovery_report` without opening FastRPC.
 
 ## Existing issues
 

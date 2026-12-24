@@ -1,8 +1,23 @@
 # Fused HVX projection experiment
 
-**Nine isolated layer-zero comparisons passed. Full-model substitution remains unverified.** The standard control stopped during FastRPC mapping before the first prediction. CPU, hybrid and standard resident defaults are unchanged.
+**Live layer-zero substitution is verified. The autoregressive candidate regressed on five requests.** After a clean boot the guarded HTP0 ADD check matched 1,024 elements. These runs use standard buffer packing. CPU, hybrid and standard resident defaults are unchanged.
 
 [Aggregate errors](results/npu/fused-isolated.json) · [HVX source](scripts/npu/fused-qkv.inc) · [Earlier arithmetic experiments](NPU-LAYER0.md)
+
+## Live autoregressive results
+
+[Timed calls and request-level comparisons](results/npu/fused-predictions.json) are from separate traced and untraced trials. The 15-token sequence probe stopped at EOS on the control and Q/K candidate. Full suites compared uncached greedy token IDs and stopping reasons.
+
+| Layer zero | Timed custom calls on sequence | First sequence difference | Full matches | First difference on JSON / repeat / long |
+|---|---:|---:|---:|---|
+| Standard | 0 | None | 11/14 | 4 / 6 / 2 |
+| Q/K/V | 45 | 11 | 6/14 | 4 / 34 / 5 |
+| V only | 15 | 11 | Untested | Untested |
+| Q/K only | 24 | None | 11/14 | 4 / 6 / 5 |
+
+At four layers the short Q/K probe had 400 timed calls. Q and K separately had 200 each. All three failed at sequence token 11, so autoregressive expansion stopped there. Selecting V alone at layer zero was sufficient to reproduce the regression. It does not establish that V arithmetic alone caused it. Selection also changes fusion and precision lowering around the shared normalization.
+
+Use `--fused-roles qk`, `--fused-roles v` or individual letters with the paired host build for ablations. Unselected projections keep their standard solver. The default experimental selection is `qkv`. For the sequence trace replace `--fused-probe` with `--raw-sequence --tokens 15 --trace`.
 
 ## What changed
 
@@ -69,7 +84,7 @@ With the private map-standard log and paired build available, reproduce the esti
 
 ## Live validation gates
 
-Resolve the [mapping failure](NPU-BLOCKERS.md#fused-projection-control) before live trials. The optional `--small-buffers` experiment targets 512 MiB static packing. Oversized single tensors remain possible. More mappings may be required and total weight bytes stay unchanged. Apply the same setting to control and candidate.
+The [mapping failure](NPU-BLOCKERS.md#fused-projection-control) cleared after reboot. Stop on any recurrence. The optional `--small-buffers` experiment targets 512 MiB static packing. Oversized single tensors remain possible. More mappings may be required and total weight bytes stay unchanged. Apply the same setting to control and candidate.
 
 1. Require a clean strict control, zero FastRPC references before and after, complete responses and normal teardown.
 2. Test the first layer. Require matching scheduled and positive-cycle custom events by layer, role, width and count. Reject CPU compute, incomplete graphs, wrong weight formats and invalid strides. Inspect the first token differences before expanding.

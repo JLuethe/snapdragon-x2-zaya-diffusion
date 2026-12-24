@@ -168,16 +168,22 @@ def probe(name):
     folder=BASE/name
     config=json.loads((folder/'config.json').read_text())
     run=check(name)
+    roles=config.get('fused_roles','qkv') if config['fused_layers'] else ''
+    if config['fused_layers'] and (roles not in ('qkv','qk','v','q','k','qv','kv')
+                                  or config['fused_layers'] not in (1,4,10,20,40)):
+        raise ValueError('invalid projection selection')
     if config.get('raw'):
         score=regression(run,rows('raw-cpu'))
         changes=transitions(historical(config['mode']),score['first_delta'])
-        return dict(mode=config['mode'],layers=config['fused_layers'] or 0,profiled_calls=None,
+        return dict(mode=config['mode'],roles=roles,layers=config['fused_layers'] or 0,profiled_calls=None,
                     small_buffers=config['small_buffers'],vs_archive=changes,**score)
-    if not config['fused_probe'] or [(r['case'],r['limit']) for r in run]!=CASES:
+    expected=CASES if config['fused_probe'] else [('sequence',15)] if config.get('raw_sequence') else []
+    if not expected or [(r['case'],r['limit']) for r in run]!=expected:
         raise ValueError('incomplete trial')
     layers=config['fused_layers'] or 0
     timed=calls(folder)
     scheduled=schedule(folder,layers,config['mode'])
+    scheduled=Counter({k:v for k,v in scheduled.items() if k[1] in roles})
     if timed!=scheduled:
         raise ValueError(('unverified placement',sum(timed.values()),sum(scheduled.values())))
     ref=rows('raw-cpu')
@@ -185,7 +191,7 @@ def probe(name):
     for r in run:
         control=min((c for c in ref if c['case']==r['case'] and c['limit']>=r['limit']),key=lambda c:c['limit'])
         differences[r['case']]=mismatch(r,control)
-    return dict(mode=config['mode'],layers=layers,profiled_calls=sum(timed.values()),
+    return dict(mode=config['mode'],roles=roles,layers=layers,profiled_calls=sum(timed.values()),
                 small_buffers=config['small_buffers'],first_delta=differences)
 
 

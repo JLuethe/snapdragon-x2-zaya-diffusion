@@ -5,7 +5,7 @@
 - [x] Replace full decoded matrices and products with 720 KiB of tiled VTCM scratch.
 - [x] Verify nine isolated layer-zero projections and inspect all 120 weight layouts.
 - [x] Build opt-in staged dispatch and compare the scorer against archived failures.
-- [ ] Recover a clean full-model control and validate live layer zero.
+- [x] Recover a clean full-model control and measure live layer zero. Q/K retained 11/14 autoregressive matches. Q/K/V dropped to 6/14.
 - [ ] Gate 4, 10, 20 and 40 layers on device profiles and raw predictions in each mode.
 
 ## Baseline and attribution

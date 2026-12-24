@@ -91,6 +91,10 @@ def trial(args, out):
             subprocess.run(['sha256sum','--check','build.sha256'],cwd=dsp,check=True)
             plugin=dsp/'libggml-hexagon.so'
             env['ZAYA_FUSED_LAYERS']=str(args.fused_layers)
+            if args.fused_roles!='qkv':
+                if b'ZAYA_FUSED_ROLES' not in plugin.read_bytes():
+                    raise RuntimeError('role-aware host build required')
+                env['ZAYA_FUSED_ROLES']=args.fused_roles
             if b'ZAYA_FUSED_LAYERS' not in plugin.read_bytes():
                 raise RuntimeError('incorrect QKV plugin')
         for lib in (plugin, dsp/'libggml-htp-v81.so',rpc/'libcdsprpc.so'):
@@ -329,11 +333,14 @@ def main():
     p.add_argument('--flat-embedding',action='store_true',help='dedicated flat Q6_K input table')
     p.add_argument('--fused-dir',help='isolated paired Q8_K projection build')
     p.add_argument('--fused-layers',type=int,choices=(1,4,10,20,40))
+    p.add_argument('--fused-roles',choices=('qkv','qk','v','q','k','qv','kv'),default='qkv')
     p.add_argument('--fused-probe',action='store_true',help='short probes of all four raw divergence families')
     p.add_argument('--small-buffers',action='store_true',help='512 MiB static weight buffer packing target')
     a=p.parse_args()
     if a.small_buffers and (a.serve or a.target!='resident' or not a.strict or not (a.fused_probe or a.fused_dir or a.raw)):
         p.error('small buffers only apply to standalone strict QKV trials')
+    if a.fused_roles!='qkv' and not a.fused_dir:
+        p.error('projection ablation requires paired build')
     if bool(a.fused_dir)!=bool(a.fused_layers):
         p.error('specify both fused directory and layer count')
     if a.fused_dir or a.fused_probe or a.small_buffers:

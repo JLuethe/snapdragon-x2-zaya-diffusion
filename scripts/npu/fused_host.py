@@ -46,6 +46,8 @@ static bool zaya_qkv(const ggml_tensor * n) {
     if (sscanf(w->name,"blk.%d.attn_%c.weight%n",&layer,&role,&end)!=2 ||
         !end || w->name[end] || layer<0 || layer>=layers ||
         (role!='q' && role!='k' && role!='v')) return false;
+    static const char * roles=getenv("ZAYA_FUSED_ROLES");
+    if (roles && !strchr(roles,role)) return false;
     GGML_ASSERT(w->ne[0]==2048 && w->ne[1]==(role=='q'?1024:256) &&
                 (w->type==GGML_TYPE_Q4_K || w->type==GGML_TYPE_Q6_K) &&
                 ggml_is_contiguous(w) && !ggml_hexagon_tensor_is_tiled(w));

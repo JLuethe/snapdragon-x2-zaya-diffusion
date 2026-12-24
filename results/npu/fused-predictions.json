@@ -1,0 +1,226 @@
+[
+  {
+    "mode": "none",
+    "roles": "",
+    "layers": 0,
+    "profiled_calls": 0,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 0
+    }
+  },
+  {
+    "mode": "none",
+    "roles": "qkv",
+    "layers": 1,
+    "profiled_calls": 45,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 11
+    }
+  },
+  {
+    "mode": "none",
+    "roles": "v",
+    "layers": 1,
+    "profiled_calls": 15,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 11
+    }
+  },
+  {
+    "mode": "none",
+    "roles": "qk",
+    "layers": 1,
+    "profiled_calls": 24,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 0
+    }
+  },
+  {
+    "mode": "none",
+    "roles": "",
+    "layers": 0,
+    "profiled_calls": null,
+    "small_buffers": false,
+    "vs_archive": {
+      "recovered": [],
+      "regressed": [],
+      "unresolved": [
+        "json-32",
+        "long-48",
+        "repeat-48"
+      ],
+      "earlier": []
+    },
+    "matches": 11,
+    "first_delta": {
+      "json-32": 4,
+      "repeat-48": 6,
+      "long-48": 2
+    }
+  },
+  {
+    "mode": "none",
+    "roles": "qkv",
+    "layers": 1,
+    "profiled_calls": null,
+    "small_buffers": false,
+    "vs_archive": {
+      "recovered": [],
+      "regressed": [
+        "sequence-128",
+        "sequence-15",
+        "sequence-16",
+        "sequence-17",
+        "sequence-32"
+      ],
+      "unresolved": [
+        "json-32",
+        "long-48",
+        "repeat-48"
+      ],
+      "earlier": []
+    },
+    "matches": 6,
+    "first_delta": {
+      "sequence-32": 11,
+      "json-32": 4,
+      "sequence-15": 11,
+      "sequence-16": 11,
+      "sequence-17": 11,
+      "sequence-128": 11,
+      "repeat-48": 34,
+      "long-48": 5
+    },
+    "vs_control": {
+      "recovered": [],
+      "regressed": [
+        "sequence-128",
+        "sequence-15",
+        "sequence-16",
+        "sequence-17",
+        "sequence-32"
+      ],
+      "unresolved": [
+        "json-32",
+        "long-48",
+        "repeat-48"
+      ],
+      "earlier": []
+    }
+  },
+  {
+    "mode": "none",
+    "roles": "qk",
+    "layers": 1,
+    "profiled_calls": null,
+    "small_buffers": false,
+    "vs_archive": {
+      "recovered": [],
+      "regressed": [],
+      "unresolved": [
+        "json-32",
+        "long-48",
+        "repeat-48"
+      ],
+      "earlier": []
+    },
+    "matches": 11,
+    "first_delta": {
+      "json-32": 4,
+      "repeat-48": 6,
+      "long-48": 5
+    },
+    "vs_control": {
+      "recovered": [],
+      "regressed": [],
+      "unresolved": [
+        "json-32",
+        "long-48",
+        "repeat-48"
+      ],
+      "earlier": []
+    }
+  },
+  {
+    "mode": "none",
+    "roles": "qk",
+    "layers": 4,
+    "profiled_calls": 400,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 11,
+      "json": 4,
+      "repeat": 6,
+      "long": 2
+    }
+  },
+  {
+    "mode": "none",
+    "roles": "q",
+    "layers": 4,
+    "profiled_calls": 200,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 11,
+      "json": 4,
+      "repeat": 6,
+      "long": 5
+    }
+  },
+  {
+    "mode": "none",
+    "roles": "k",
+    "layers": 4,
+    "profiled_calls": 200,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 11,
+      "json": 4,
+      "repeat": 6,
+      "long": 5
+    }
+  },
+  {
+    "mode": "draft-tidar",
+    "roles": "",
+    "layers": 0,
+    "profiled_calls": 0,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 11,
+      "json": 4,
+      "repeat": 6,
+      "long": 5
+    }
+  },
+  {
+    "mode": "draft-tidar",
+    "roles": "qkv",
+    "layers": 1,
+    "profiled_calls": 156,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 11,
+      "json": 4,
+      "repeat": 0,
+      "long": 5
+    }
+  },
+  {
+    "mode": "draft-tidar",
+    "roles": "qkv",
+    "layers": 4,
+    "profiled_calls": 612,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 0,
+      "json": 2,
+      "repeat": 0,
+      "long": 5
+    }
+  }
+]
