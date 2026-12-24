@@ -7,6 +7,7 @@ git -C local/llama diff --exit-code HEAD -- ggml/src/ggml-hexagon
 mkdir -p local/npu/{lib,safe}
 python3 scripts/npu/plugin.py
 python3 scripts/npu/experts.py
+python3 scripts/npu/vector.py
 src=local/llama/ggml
 htp=$src/src/ggml-hexagon
 inc=${HEXAGON_SDK_ROOT:-$HOME/Code/qvac-a16/hexagon-sdk}/incs
@@ -16,20 +17,33 @@ compile_plugin_unit() {
         -I"$src/include" -I"$src/src" -I"$htp" -I"$htp/htp" -Ilocal/hexagon/dsp -I"$inc" -I"$inc/stddef" \
         -c "$1" -o "$out/$2.o"
 }
+# For incremental development reuse previously verified host objects.
+if [[ ${1:-} == --vector-only || ${1:-} == --vocab-only ]]; then
+    unit=${1#--}
+    unit=${unit%-only}
+    variants=("$unit")
+    compile_plugin_unit "local/npu/lib/$unit.cpp" "$unit"
+elif (( $# == 0 )); then
+    variants=(standard queue experts vector vocab)
+else
+    exit 2
+fi
 common=()
 for unit in htp-drv htp-fusion htp-lower htp-opnode htp-repack; do
-    compile_plugin_unit "$htp/$unit.cpp" "$unit"
+    if (( $# == 0 )); then compile_plugin_unit "$htp/$unit.cpp" "$unit"; fi
     common+=("$out/$unit.o")
 done
-compile_plugin_unit "$htp/htp-kparams.cpp" default
-for unit in standard queue experts; do
-    compile_plugin_unit "local/npu/lib/$unit.cpp" "$unit"
-done
-for variant in standard queue experts; do
+if (( $# == 0 )); then
+    compile_plugin_unit "$htp/htp-kparams.cpp" default
+    for unit in "${variants[@]}"; do
+        compile_plugin_unit "local/npu/lib/$unit.cpp" "$unit"
+    done
+fi
+for variant in "${variants[@]}"; do
     main=standard
     params=default
     if [[ $variant == queue ]]; then main=queue; fi
-    if [[ $variant == experts ]]; then params=experts; fi
+    if [[ $variant == experts || $variant == vector || $variant == vocab ]]; then params=$variant; fi
     mkdir -p "$out/$variant"
     c++ -shared "$out/$main.o" "$out/$params.o" "${common[@]}" local/hexagon/htp_iface_stub.o \
         -Lbuild/bin -lggml-base -ldl -pthread -o "$out/$variant/new.so"

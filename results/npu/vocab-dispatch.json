@@ -1,0 +1,230 @@
+{
+  "seq-standard": {
+    "mode": "draft-tidar",
+    "draft_max": 7,
+    "tokens": [
+      236743,
+      236828,
+      236764,
+      236743,
+      236819,
+      236764,
+      236743,
+      236770,
+      236771,
+      236764,
+      236743,
+      236770,
+      236770,
+      236764,
+      236743
+    ],
+    "cpu_nodes": 0,
+    "htp_nodes": 27452,
+    "blocks": 40,
+    "samples": 15,
+    "heads": [
+      {
+        "width": 1,
+        "kernel": "hvx-tiled",
+        "us": 3181,
+        "cycles": 6718721
+      },
+      {
+        "width": 8,
+        "kernel": "hmx-tiled",
+        "us": 14574,
+        "cycles": 30781884
+      },
+      {
+        "width": 8,
+        "kernel": "hmx-tiled",
+        "us": 14669,
+        "cycles": 30981302
+      },
+      {
+        "width": 4,
+        "kernel": "hvx-tiled",
+        "us": 8436,
+        "cycles": 17817077
+      }
+    ]
+  },
+  "seq-vocab": {
+    "mode": "draft-tidar",
+    "draft_max": 7,
+    "tokens": [
+      236743,
+      236828,
+      236764,
+      236743,
+      236819,
+      236764,
+      236743,
+      236770,
+      236771,
+      236764,
+      236743,
+      236770,
+      236770,
+      236764,
+      236743
+    ],
+    "cpu_nodes": 0,
+    "htp_nodes": 27452,
+    "blocks": 40,
+    "samples": 15,
+    "heads": [
+      {
+        "width": 1,
+        "kernel": "hvx-tiled",
+        "us": 3163,
+        "cycles": 6681398
+      },
+      {
+        "width": 8,
+        "kernel": "hvx-tiled",
+        "us": 14861,
+        "cycles": 31386827
+      },
+      {
+        "width": 8,
+        "kernel": "hvx-tiled",
+        "us": 14894,
+        "cycles": 31456903
+      },
+      {
+        "width": 4,
+        "kernel": "hvx-tiled",
+        "us": 8444,
+        "cycles": 17835108
+      }
+    ]
+  },
+  "three-draft-tidar": {
+    "mode": "draft-tidar",
+    "draft_max": 3,
+    "tokens": [
+      236743,
+      236828,
+      236764,
+      236743,
+      236819,
+      236764,
+      236743,
+      236770,
+      236771,
+      236764,
+      236743,
+      236770,
+      236770,
+      236764,
+      236743
+    ],
+    "cpu_nodes": 0,
+    "htp_nodes": 35143,
+    "blocks": 40,
+    "samples": 15,
+    "heads": [
+      {
+        "width": 1,
+        "kernel": "hvx-tiled",
+        "us": 3155,
+        "cycles": 6665244
+      },
+      {
+        "width": 4,
+        "kernel": "hvx-tiled",
+        "us": 8466,
+        "cycles": 17881025
+      },
+      {
+        "width": 4,
+        "kernel": "hvx-tiled",
+        "us": 8517,
+        "cycles": 17988362
+      },
+      {
+        "width": 4,
+        "kernel": "hvx-tiled",
+        "us": 8457,
+        "cycles": 17862240
+      },
+      {
+        "width": 2,
+        "kernel": "hvx-tiled",
+        "us": 5679,
+        "cycles": 11994806
+      }
+    ]
+  },
+  "three-draft-tidar-sf": {
+    "mode": "draft-tidar-sf",
+    "draft_max": 3,
+    "tokens": [
+      236743,
+      236828,
+      236764,
+      236743,
+      236819,
+      236764,
+      236743,
+      236770,
+      236771,
+      236764,
+      236743,
+      236770,
+      236770,
+      236764,
+      236743
+    ],
+    "cpu_nodes": 0,
+    "htp_nodes": 27419,
+    "blocks": 40,
+    "samples": 15,
+    "heads": [
+      {
+        "width": 1,
+        "kernel": "hvx-tiled",
+        "us": 3158,
+        "cycles": 6670368
+      },
+      {
+        "width": 1,
+        "kernel": "hvx-tiled",
+        "us": 3131,
+        "cycles": 6614331
+      },
+      {
+        "width": 4,
+        "kernel": "hvx-tiled",
+        "us": 8544,
+        "cycles": 18045421
+      },
+      {
+        "width": 4,
+        "kernel": "hvx-tiled",
+        "us": 8488,
+        "cycles": 17928308
+      },
+      {
+        "width": 4,
+        "kernel": "hvx-tiled",
+        "us": 8480,
+        "cycles": 17911250
+      },
+      {
+        "width": 4,
+        "kernel": "hvx-tiled",
+        "us": 8489,
+        "cycles": 17929625
+      },
+      {
+        "width": 2,
+        "kernel": "hvx-tiled",
+        "us": 5760,
+        "cycles": 12165929
+      }
+    ]
+  }
+}

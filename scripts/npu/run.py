@@ -74,6 +74,10 @@ def trial(args, out):
         htp = ROOT/'local/hexagon'
         rpc = Path(env.get('FASTRPC_LIB', ROOT.parent/'X2-NVIDIA-Nemotron-Labs-Dory2.0/.local/v04/rpc-lib')).resolve()
         variant = 'experts' if args.experts else ('queue' if args.queue else 'standard')
+        if args.vector:
+            variant='vector'
+        if args.vocab:
+            variant='vocab'
         plugin = ROOT/'local/npu/safe'/variant/'libggml-hexagon.so'
         for lib in (plugin, htp/'dsp/libggml-htp-v81.so',rpc/'libcdsprpc.so'):
             if not lib.is_file():
@@ -140,7 +144,7 @@ def trial(args, out):
     n = str(CORES[args.cores][1])
     cmd = ['build/bin/llama-server','-m',MODEL,'-t',n,'-tb',n,'-c','4096','-np','1','--fit','off',
            '--no-warmup','-ub',str(args.ub),'-ngl',str(layers),'--spec-type',args.mode,
-           '--spec-draft-n-max','7','--host','127.0.0.1','--port',str(port),*opts]
+           '--spec-draft-n-max',str(args.draft_max),'--host','127.0.0.1','--port',str(port),*opts]
     if args.serve:
         cmd[cmd.index('--port')+1] = '8080'
     if args.strict:
@@ -159,6 +163,10 @@ def trial(args, out):
         os.execve(cmd[0],cmd,env)
     inputs = json.loads(Path('results/chat/inputs.json').read_text())
     cases=[(key,args.tokens) for key in args.cases]
+    if args.raw_sequence:
+        from scripts.compare import CASES
+        inputs=CASES
+        cases=[('sequence',args.tokens)]
     if args.raw:
         from scripts.compare import CASES, requests
         inputs=CASES
@@ -180,6 +188,10 @@ def trial(args, out):
                 raise RuntimeError('missing instrumentation')
             if args.layout and str(layout/'libllama.so.1') not in Path(f'/proc/{proc.pid}/maps').read_text():
                 raise RuntimeError('missing layout build')
+            if args.incremental:
+                from scripts.npu.margins import incremental
+                incremental(url,out)
+                cases=[]
             if args.margins:
                 from scripts.npu.margins import replay
                 replay(url,out)
@@ -234,7 +246,22 @@ def main():
     p.add_argument('--raw',action='store_true',help='run all 14 raw cases from compare.py')
     p.add_argument('--margins',action='store_true',help='diagnostic host top-5 at forced raw prefixes')
     p.add_argument('--cca',action='store_true',help='diagnostic single-step CCA variant')
+    p.add_argument('--incremental',action='store_true',help='read host top-5 from actual generation steps')
+    p.add_argument('--vector',action='store_true',help='prefer HVX for short Q4_K and Q6_K batches')
+    p.add_argument('--vocab',action='store_true',help='prefer HVX only for the tied Q6_K output projection')
+    p.add_argument('--raw-sequence',action='store_true',help='raw sequence prompt only, with optional DSP profiling')
+    p.add_argument('--draft-max',type=int,choices=range(1,8),default=7)
     a=p.parse_args()
+    if a.draft_max!=7 and (a.mode=='none' or a.serve):
+        p.error('draft size experiments require a standalone TiDAR trial')
+    if a.raw_sequence and (a.width or a.incremental or a.raw or a.serve or a.margins or a.capture):
+        p.error('raw sequence needs a standalone full-prompt trial')
+    if a.vector and a.vocab:
+        p.error('select one dispatch experiment')
+    if (a.vector or a.vocab) and (a.target!='resident' or a.experts or a.queue or a.serve or not a.strict or a.math!='fp16'):
+        p.error('vector experiments need strict resident FP16 policy and a dedicated plugin')
+    if a.incremental and (a.sampling or a.raw or a.serve or a.margins or a.capture or a.width):
+        p.error('incremental diagnostics require host probabilities and full prompts')
     if a.cca and (not a.layout or a.legacy or a.serve):
         p.error('--cca needs --layout and a standalone trial')
     if a.margins and (a.sampling or a.raw or a.serve or a.mode!='none'):

@@ -1,0 +1,104 @@
+{
+  "postboot-draft-tidar": {
+    "mode": "draft-tidar",
+    "draft_max": 7,
+    "tokens": [
+      108,
+      11634,
+      5484,
+      236764,
+      32858,
+      532,
+      15943,
+      236764,
+      1441
+    ],
+    "cpu_nodes": 0,
+    "htp_nodes": 35295,
+    "blocks": 40,
+    "samples": 9,
+    "heads": [
+      {
+        "width": 1,
+        "kernel": "hvx-tiled",
+        "us": 3155,
+        "cycles": 6663757
+      },
+      {
+        "width": 8,
+        "kernel": "hmx-tiled",
+        "us": 14914,
+        "cycles": 31498860
+      },
+      {
+        "width": 7,
+        "kernel": "hmx-tiled",
+        "us": 14860,
+        "cycles": 31386344
+      },
+      {
+        "width": 5,
+        "kernel": "hmx-tiled",
+        "us": 14515,
+        "cycles": 30656542
+      },
+      {
+        "width": 4,
+        "kernel": "hvx-tiled",
+        "us": 8418,
+        "cycles": 17780826
+      }
+    ]
+  },
+  "vector-check": {
+    "mode": "draft-tidar",
+    "draft_max": 7,
+    "tokens": [
+      108,
+      11634,
+      5484,
+      236764,
+      32858,
+      532,
+      15943,
+      236764,
+      1441
+    ],
+    "cpu_nodes": 0,
+    "htp_nodes": 35295,
+    "blocks": 40,
+    "samples": 9,
+    "heads": [
+      {
+        "width": 1,
+        "kernel": "hvx-tiled",
+        "us": 3113,
+        "cycles": 6576185
+      },
+      {
+        "width": 8,
+        "kernel": "hvx-tiled",
+        "us": 14914,
+        "cycles": 31500162
+      },
+      {
+        "width": 7,
+        "kernel": "hvx-tiled",
+        "us": 13509,
+        "cycles": 28532313
+      },
+      {
+        "width": 5,
+        "kernel": "hvx-tiled",
+        "us": 10271,
+        "cycles": 21693454
+      },
+      {
+        "width": 4,
+        "kernel": "hvx-tiled",
+        "us": 8503,
+        "cycles": 17958744
+      }
+    ]
+  }
+}

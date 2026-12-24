@@ -51,3 +51,25 @@ The table uses prefill. FP16-policy decode block and logit errors were .02012 an
 | Long 5 | 69144 / .0024 | 69144 / .1047 | 95830 / .0216 | 69144 / .0731 |
 
 Gap is the first minus second log probability. On the sequence boundary CPU and device reverse the same two candidates. Ordinary incremental device decoding chose 3729. Both TiDAR paths and batched device replay chose 236743. This narrows the investigation to shape and state sensitivity. Disabling internal F32-to-F16 lowering alone did not restore the CPU choice. The CPU long replay itself changed from incremental ID 234568 to 69144. Standard ordinary first diverged on that input at token 2, earlier than this probe. A direct capture of the incremental token-2 state is still needed.
+
+## Incremental and speculative scores
+
+[Measured rankings](results/npu/incremental.json) come from the actual generation request, including accepted draft rows. We retained the original temperature, context, prompts and generation limits. Diagnostic requests collect the top five pre-sampling log probabilities on the host. They exercise the strict graph guard on device runs, with host probability readout and host sampling. All 20 control completions across four configurations matched the prior IDs and stops. Each row below has the same generated prefix up to the measured token.
+
+| Prompt and token | Four-core CPU | HTP ordinary | HTP two-forward | HTP single-forward |
+|---|---:|---:|---:|---:|
+| Sequence 11 | 3729 / .1380 | 3729 / .0346 | 236743 / .0938 | 236743 / .0938 |
+| JSON 4 | 182880 / .5273 | 239219 / .4150 | 239219 / .2812 | 239219 / .2812 |
+| Prose 1 | 136189 / .1745 | 136189 / .0499 | 136189 / .0168 | 136189 / .0168 |
+| Repetition 6 | 35651 / .5664 | 36116 / .3742 | 36116 / .7578 | 36116 / .7578 |
+| Long 2 | 237051 / .5396 | 15142 / .0269 | 237051 / .0586 | 237051 / .0914 |
+
+Values are the winning token ID and gap to the runner-up. On sequence 11 both speculative modes reverse the ordinary ranking of 3729 and 236743. On long 2 both agree with the CPU while ordinary decoding reverses 237051 and 15142. JSON and repetition already differ on ordinary decoding. A speculative acceptance change alone cannot account for all these results.
+
+## Dispatch and draft-size controls
+
+The [small-batch policy](scripts/npu/vector.py) makes tiled Q4_K and Q6_K multiplies with up to 24 rows ineligible for HMX. The [eight-token probe](results/npu/vector-dispatch.json) recorded the vocabulary projection switching from HMX to HVX at widths 5, 7 and 8. Both probes matched the nine CPU IDs. However, the five-prompt diagnostic still showed the sequence reversal and the long prompt diverged at the first token in all three modes. The long token-2 scores therefore have different histories. The policy also affects short final chunks of long prompts. It stays experimental.
+
+The [isolated vocabulary test](results/npu/vocab-dispatch.json) used the original 29-token raw sequence prompt, device sampling and a 15-token limit. Restricting the change to the tied 2048 × 262147 Q6_K output matrix moved both eight-row calls to HVX. All 15 IDs stayed identical to the standard two-forward control. Lowering the maximum draft from seven to three under the standard solver produced the same 15 IDs in both modes. All four traces had timed evidence for 40 blocks, 15 backend samples and zero active CPU graph nodes.
+
+Neither the output projection switch nor the shorter draft fixed token 11. The next comparison should hold the history and attention mask fixed and capture layer outputs and expert IDs for the accepted row before vocabulary projection. Check where ordinary and verification paths first disagree on the selected expert or skip decision.

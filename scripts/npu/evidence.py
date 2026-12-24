@@ -18,13 +18,13 @@ def rows(name):
     return list(map(json.loads,(BASE/name/'samples.jsonl').read_text().splitlines()))
 
 
-def trace(path):
+def trace(path, width=8):
     counts=Counter()
     ops=Counter()
     with (path/'ops.tsv').open() as f:
         first=f.readline().rstrip().split('\t')
-        if first[7]!='embd' or first[9] not in ('2048,2,1,1','2048,8,1,1'):
-            raise ValueError('expected a fixed eight-token probe')
+        if first[7]!='embd' or first[9] not in ('2048,2,1,1',f'2048,{width},1,1'):
+            raise ValueError(f'expected a fixed {width}-token probe')
         setup=first[9]=='2048,2,1,1'
         f.seek(0)
         for line in f:

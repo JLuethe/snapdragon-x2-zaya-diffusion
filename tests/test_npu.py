@@ -153,3 +153,36 @@ class NpuEvidence(unittest.TestCase):
             self.assertEqual(trial['backend_samples'],9)
         self.assertEqual(probes['postboot-experts-draft-tidar-sf']['expert_hvx_calls'],480)
         self.assertEqual(probes['postboot-queue-draft-tidar-sf']['queue_pairs'],22)
+
+    def test_incremental_controls(self):
+        report=json.loads((BASE/'incremental.json').read_text())
+        for label, cases in report.items():
+            self.assertEqual(set(cases), {'sequence','prose','repeat','long','json'})
+            for key, row in cases.items():
+                self.assertEqual(len(row['top']),5)
+                self.assertAlmostEqual(row['gap'],row['top'][0][1]-row['top'][1][1])
+                if label.startswith('step-'):
+                    self.assertTrue(row['matches_control'])
+                    self.assertTrue(row['shared_history'])
+                if 'draft-tidar' in label:
+                    self.assertGreater(row['drafted'],0)
+        self.assertEqual(report['step-none']['sequence']['top'][0][0],3729)
+        self.assertEqual(report['step-draft-tidar']['sequence']['top'][0][0],236743)
+        self.assertFalse(report['vector-none']['long']['shared_history'])
+
+    def test_output_projection_control(self):
+        report=json.loads((BASE/'vocab-dispatch.json').read_text())
+        a,b=report['seq-standard'],report['seq-vocab']
+        self.assertEqual(a['tokens'],b['tokens'])
+        for probe in (a,b):
+            self.assertEqual(probe['blocks'],40)
+            self.assertEqual(probe['cpu_nodes'],0)
+            self.assertEqual(probe['samples'],15)
+        self.assertTrue(any(h['kernel'].startswith('hmx') for h in a['heads']))
+        self.assertTrue(all(h['kernel'].startswith('hvx') for h in b['heads']))
+        for mode in ('draft-tidar','draft-tidar-sf'):
+            small=report['three-'+mode]
+            self.assertEqual(small['draft_max'],3)
+            self.assertEqual(small['mode'],mode)
+            self.assertEqual(small['tokens'],a['tokens'])
+            self.assertEqual(small['cpu_nodes'],0)

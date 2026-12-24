@@ -76,3 +76,9 @@ postboot_probe postboot-queue-draft-tidar-sf --mode draft-tidar-sf --queue
 postboot_probe postboot-experts-draft-tidar-sf --mode draft-tidar-sf --experts
 python3 scripts/npu/recovery.py
 ```
+
+## Incremental disagreement checkpoint
+
+- [x] Record actual top-five scores at five raw boundaries. All 20 CPU and standard device diagnostics reproduced their control IDs and stop reasons. See [incremental rankings](NPU-COMPATIBILITY.md#incremental-and-speculative-scores).
+- [x] Test broad HVX preference, an isolated output-kernel change and a three-token draft limit. None resolved the sequence split at position 11. Keep the standard launcher and seven-token default.
+- [ ] Compare the accepted row across layers before the output projection. Track expert and skip decisions alongside CCA and attention state. The raw correctness gate remains open.

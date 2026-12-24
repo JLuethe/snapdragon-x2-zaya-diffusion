@@ -102,3 +102,32 @@ guard_build local/npu/check-cca
 Before device initialization, the experimental launcher checks for read and write access to the non-secure CDSP and the render node. Temporary device permissions can disappear on reboot. A denied capability query can lead the backend to select v73 on this v81 machine. Stop there and check permissions. Do not override the architecture or open the secure device.
 
 Once access and guard conditions are confirmed, `scripts/npu/map-check.sh` runs one guarded diagnostic with the single-attempt standard plugin. It sends two 1,024-element vectors directly to HTP0 and checks the sum, a positive-cycle DSP event and the FastRPC reference count after process exit. It loads no model. Inspect the private diagnostic log for the v81 session and buffer lifecycle before continuing. A small-buffer pass alone cannot establish that a full model mapping works.
+
+## Incremental ranking experiments
+
+Use the same guard and one trial at a time. The probability diagnostics use the host for sampling. The separate strict dispatch checks use device sampling. The optional variants use their own plugins. Keep the standard launcher unchanged.
+
+```bash
+python3 scripts/npu/run.py step-cpu --checkpoints-off --incremental
+scripts/npu/steps.sh step
+guard_build scripts/npu/plugins.sh
+python3 scripts/npu/run.py vector-check --target resident --layout --strict --math fp16 --sampling --vector --trace --cases sequence --width 8 --tokens 9 --mode draft-tidar
+scripts/npu/steps.sh vector --vector
+python3 scripts/npu/step_report.py --vector
+```
+
+The reducer uses the local raw CPU, standard raw controls, ar9 and postboot-draft-tidar trials described above. Compare scores only where the saved shared_history flag is true. Keep requests with changed prefixes in the report to expose regressions.
+
+For the paired raw sequence tests use the same build and the existing standard plugin. Inspect the result and FastRPC release after each launch. The vocabulary variant changes only eligibility for the tied output matrix. The three-token controls use the standard solver.
+
+```bash
+sequence_probe() {
+    python3 scripts/npu/run.py "$1" --target resident --layout --strict --math fp16 --sampling \
+        --trace --raw-sequence --tokens 15 --mode "$2" "${@:3}"
+}
+sequence_probe seq-standard draft-tidar
+sequence_probe seq-vocab draft-tidar --vocab
+sequence_probe three-draft-tidar draft-tidar --draft-max 3
+sequence_probe three-draft-tidar-sf draft-tidar-sf --draft-max 3
+python3 scripts/npu/step_report.py --vector --vocab
+```
