@@ -12,7 +12,7 @@ LIMIT = 16 * 1024 * 1024
 HEADS = {"tidar_output.weight", "markov_w1.weight", "markov_w2.weight"}
 
 
-def inspect(stream):
+def inspect(stream, *, index=None):
     def read(n):
         if n > LIMIT or stream.tell() + n > LIMIT:
             raise ValueError("GGUF header exceeds 16 MiB")
@@ -57,11 +57,18 @@ def inspect(stream):
         while len(shape) > 2 and shape[-1] == 1:
             shape = shape[:-1]
         dtype = number()
-        read(8)
+        offset = number('Q')
+        if index is not None:
+            index[name] = (shape, dtype, offset)
         if name in HEADS or name == "token_embd.weight":
             weights[name] = (shape, dtype)
     if len(names) != count:
         raise ValueError("Duplicate tensor names")
+    if index is not None:
+        alignment = metadata.get('general.alignment', 32)
+        start = (stream.tell()+alignment-1)//alignment*alignment
+        for key, (shape, dtype, offset) in index.items():
+            index[key] = shape, dtype, start+offset
     block = metadata.get("zaya1.block_size")
     arch = metadata.get("general.architecture")
     missing = sorted(HEADS - names)

@@ -96,3 +96,11 @@ python3 scripts/npu/recovery.py
 - [ ] Integrate the greedy prefix result with live sampling and state rollback. Verify the full vocabulary, EOS and variable draft lengths before enabling it.
 - [ ] Keep upstream proposals separate. The CCA graph needs intermediate agreement with the original graph. The router needs broader tie tests and a matched timing comparison. No new upstream pull request was submitted.
 - [ ] Full standalone model execution, independent zero-fallback audit, sustained throughput and energy per token remain open.
+
+## Numerical investigation
+
+- [x] Reproduce long token 2 with all 1,802 input IDs matched. Identify Q6_K scale rounding at embedding lookup. Compare two [precision policies](results/npu/precision.csv) and retain the standard policy.
+- [x] Audit sampled Q4_K, Q6_K and Q8_0 codes, compare serial accumulator controls and exercise direct masked attention.
+- [x] Trace layer-zero updates at lengths 29–39 and force [all eight acceptance lengths](results/npu/rollback.csv) through both live TiDAR paths on the sequence prompt.
+- [ ] Validate the revised flat-table cleanup on device in a separate investigation. The full-model attempt crashed during shutdown. [Evidence and outstanding checks](NPU-CORRECTNESS-RESULTS.md)
+- [ ] Resolve the ranking changes, test EOS and held-out prompts, and reach 42/42 against the frozen CPU reference. No new policy was promoted.

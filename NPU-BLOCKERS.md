@@ -20,3 +20,7 @@ A separate CPU full-model comparison was stopped on memory pressure at 10.57% be
 ## After the short checks
 
 The paired graph now runs after reboot. The mapping failure remains historical evidence. The highest priority is still the first incremental state difference at layer zero. Compare identical input rows through the original convolution and attention path, preserving fused output types and checking whether the same row changes with batch width. Keep the rank-preserving variant isolated until the intermediate tensors agree. Live TiDAR acceptance still uses host control.
+
+## Flat input experiment stopped during teardown
+
+The experimental extra Q6_K lookup table passed standalone tests. The full server returned two tokens and exited with SIGSEGV in Hexagon peer flushing from a scheduler cleanup synchronization added by this experiment. Peak sampled temperature was 55.6 °C and module references returned to zero. No further device run was made. Removed the late synchronization and verified the [CPU-only cleanup test](scripts/npu/cleanup.sh). Hardware validation of the fix is pending. The normal launcher does not enable this table. See [numerical results](NPU-CORRECTNESS-RESULTS.md).

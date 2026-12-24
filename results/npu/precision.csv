@@ -1,0 +1,15 @@
+case,limit,standard,keep_embedding,no_lower
+sequence,32,0,11,11
+python,32,0,0,0
+json,32,4,4,4
+sequence,1,0,0,0
+sequence,7,0,0,0
+sequence,8,0,0,0
+sequence,15,0,11,11
+sequence,16,0,11,11
+sequence,17,0,11,11
+sequence,128,0,11,11
+prose,48,0,0,14
+repeat,48,6,6,6
+long,48,2,5,5
+python,48,0,0,0

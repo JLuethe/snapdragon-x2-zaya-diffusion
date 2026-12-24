@@ -50,7 +50,7 @@ The table uses prefill. FP16-policy decode block and logit errors were .02012 an
 | Repetition 6 | 35651 / .4593 | 36116 / .7260 | 36116 / .7260 | 36116 / .7637 |
 | Long 5 | 69144 / .0024 | 69144 / .1047 | 95830 / .0216 | 69144 / .0731 |
 
-Gap is the first minus second log probability. On the sequence boundary CPU and device reverse the same two candidates. Ordinary incremental device decoding chose 3729. Both TiDAR paths and batched device replay chose 236743. This narrows the investigation to shape and state sensitivity. Disabling internal F32-to-F16 lowering alone did not restore the CPU choice. The CPU long replay itself changed from incremental ID 234568 to 69144. Standard ordinary first diverged on that input at token 2, earlier than this probe. A direct capture of the incremental token-2 state is still needed.
+Gap is the first minus second log probability. On the sequence boundary CPU and device reverse the same two candidates. Ordinary incremental device decoding chose 3729. Both TiDAR paths and batched device replay chose 236743. This narrows the investigation to shape and state sensitivity. Disabling internal F32-to-F16 lowering alone did not restore the CPU choice. The CPU long replay itself changed from incremental ID 234568 to 69144. Standard ordinary first diverged on that input at token 2, earlier than this probe. The [later token-2 capture](NPU-CORRECTNESS-RESULTS.md) reproduced the split on matched input IDs.
 
 ## Incremental and speculative scores
 

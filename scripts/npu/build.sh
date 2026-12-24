@@ -7,6 +7,7 @@ git -C local/llama diff --exit-code HEAD -- ggml
 build/bin/llama-server --version 2>&1 | grep -F "commit ${rev:0:7}"
 dest=local/npu/lib
 if [[ ${1:-} == --routes-only ]]; then dest=local/npu/routes-lib; fi
+if [[ ${1:-} == --boundary-only ]]; then dest=local/npu/boundary-lib; fi
 mkdir -p "$dest"
 python3 scripts/npu/instrument.py
 src=local/llama/ggml
@@ -17,6 +18,6 @@ c++ -std=gnu++17 -fopenmp -O3 -fPIC -fvisibility=hidden -DNDEBUG -DGGML_BUILD -D
     "$obj"/{ggml.c,ggml.cpp,ggml-alloc.c,ggml-backend-meta.cpp,ggml-opt.cpp,ggml-threading.cpp,ggml-quants.c,gguf.cpp}.o \
     -o "$dest/new.so"
 mv "$dest/new.so" "$dest/libggml-base.so.1"
-if [[ ${1:-} == --routes-only ]]; then exit 0; fi
+if [[ "$dest" != local/npu/lib ]]; then exit 0; fi
 python3 scripts/npu/host.py
 scripts/npu/plugins.sh

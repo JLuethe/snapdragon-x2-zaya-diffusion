@@ -1,5 +1,7 @@
 # ZAYA numerical correctness plan
 
+[Measured results and reproduction commands](NPU-CORRECTNESS-RESULTS.md)
+
 The release target is exact greedy token IDs and stop reasons on 14 pinned requests in each of three Hexagon modes. This checks reproducibility against ordinary CPU decoding. It cannot establish factual accuracy or agreement on unseen prompts.
 
 ## Starting evidence

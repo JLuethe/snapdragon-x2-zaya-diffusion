@@ -90,6 +90,8 @@ def trial(args, out):
                    GGML_HEXAGON_HOSTBUF='0', LD_LIBRARY_PATH=f"{htp}/dsp:{rpc}:{ROOT}/build/bin")
     for key in ('MM_SELECT','MM_FWHT','OPLOWER','OPFUSION','FA_SELECT'):
         env.pop('GGML_HEXAGON_'+key,None)
+    if args.hvx_attention:
+        env['GGML_HEXAGON_FA_SELECT']='1'
     if args.blocking:
         env['GGML_HEXAGON_OPPOLL']='0'
     if args.math == 'fp16':
@@ -131,6 +133,22 @@ def trial(args, out):
             opts += ['--verbose']
         if args.maps:
             env['GGML_HEXAGON_VERBOSE']='1'
+        if args.flat_embedding:
+            from scripts.check_heads import inspect
+            index={}
+            with open(MODEL,'rb') as model:
+                if not inspect(model,index=index) or index['token_embd.weight'][:2]!=((2048,262147),14):
+                    raise ValueError('expected original Q6_K table')
+            env.update(ZAYA_FLAT_OFFSET=str(index['token_embd.weight'][2]), ZAYA_FLAT_MODEL=MODEL)
+        if args.flat_embedding or args.embedding_f32 or args.boundary or args.timeline:
+            lib=ROOT/'local/npu/boundary-lib'
+            binary=(lib/'libggml-base.so.1').read_bytes()
+            if b'ZAYA_BOUNDARY' not in binary or (args.flat_embedding and b'ZAYA_FLAT_OFFSET' not in binary):
+                raise RuntimeError('build --boundary-only first')
+            env.update(ZAYA_BOUNDARY='timeline' if args.timeline else 'keep' if (args.embedding_f32 or args.keep_embedding) else 'passive',
+                       LD_LIBRARY_PATH=str(lib)+':'+env['LD_LIBRARY_PATH'])
+            if args.boundary or args.timeline:
+                env.update(ZAYA_STATE='boundary', ZAYA_DUMP=str(out))
         if args.routes or args.state:
             routes=ROOT/'local/npu/routes-lib'
             env['LD_LIBRARY_PATH']=str(routes)+':'+env['LD_LIBRARY_PATH']
@@ -169,7 +187,14 @@ def trial(args, out):
             required[layout/'libllama.so.1'] = None
         if args.sampling:
             env['ZAYA_DEVICE_SAMPLE']='1'
-            required[lib/'libllama-common.so.1'] = b'NPU-only rejected CPU token'
+            common=ROOT/'local/npu/lib'
+            if args.rollback:
+                common=ROOT/'local/npu/rollback-lib'
+                env['ZAYA_INJECT_AT']='29' if args.mode=='draft-tidar' else '30'
+                env['LD_LIBRARY_PATH']=str(common)+':'+env['LD_LIBRARY_PATH']
+                if b'ZAYA_INJECT_AT' not in (common/'libllama-common.so.1').read_bytes():
+                    raise RuntimeError('missing injection hook')
+            required[common/'libllama-common.so.1'] = b'NPU-only rejected CPU token'
         links = subprocess.check_output(['ldd',cmd[0]],env=env,text=True)
         for path, marker in required.items():
             if f'=> {path} (' not in links or (marker and marker not in path.read_bytes()):
@@ -179,6 +204,10 @@ def trial(args, out):
         os.execve(cmd[0],cmd,env)
     inputs = json.loads(Path('results/chat/inputs.json').read_text())
     cases=[(key,args.tokens) for key in args.cases]
+    if args.boundary:
+        from scripts.compare import CASES
+        inputs=CASES
+        cases=[('long',2)]
     if args.raw_sequence:
         from scripts.compare import CASES
         inputs=CASES
@@ -273,7 +302,46 @@ def main():
     p.add_argument('--maps',action='store_true',help='collect private mapping events with a trace')
     p.add_argument('--top1',action='store_true',help='experimental direct expert argmax')
     p.add_argument('--cca-shaped',action='store_true',help='preserve CCA add ranks in the paired graph')
+    p.add_argument('--boundary',action='store_true',help='trace the first two raw long tokens')
+    p.add_argument('--keep-embedding',action='store_true',help='retain embedding output, potentially changing op precision')
+    p.add_argument('--embedding-f32',action='store_true',help='protect embedding output from precision lowering')
+    p.add_argument('--timeline',action='store_true',help='record layer-zero committed sequence transitions')
+    p.add_argument('--hvx-attention',action='store_true',help='isolate the vector attention solver')
+    p.add_argument('--rollback',action='store_true',help='inject test drafts at the first sequence verification')
+    p.add_argument('--flat-embedding',action='store_true',help='dedicated flat Q6_K input table')
     a=p.parse_args()
+    if (a.boundary or a.timeline or a.embedding_f32 or a.flat_embedding) and (
+            a.legacy or a.cca or a.cca_shaped or a.top1 or a.routes or a.state or a.serve
+            or a.vector or a.vocab or a.qkv or a.queue or a.experts or a.no_fuse or a.no_lower):
+        p.error('use the standard solver and layout for numerical captures')
+    if a.flat_embedding and not ((a.raw or a.boundary or a.timeline) and a.strict and a.sampling
+                                 and a.target=='resident' and a.layout and a.math=='fp16' and not a.serve):
+        p.error('flat table needs an isolated strict device probe')
+    if a.rollback and (not a.timeline or a.mode=='none'):
+        p.error('rollback needs a TiDAR timeline')
+    if a.hvx_attention and not ((a.raw or a.timeline) and a.target=='resident' and a.strict
+                                and a.sampling and a.layout and a.math=='fp16' and not a.serve):
+        p.error('attention experiment needs a strict raw or timeline trial')
+    if a.timeline:
+        if not (a.raw_sequence and a.layout and a.strict and a.sampling and a.math=='fp16'
+                and a.target=='resident' and a.tokens==15 and a.repeat==1 and a.ub==128
+                and a.draft_max==7 and not (a.routes or a.state or a.boundary)):
+            p.error('timeline needs the strict sequence probe')
+        a.trace=True
+        if a.rollback:
+            a.repeat=8
+    if a.embedding_f32 and (not (a.raw and a.layout and a.strict and a.sampling and a.math=='fp16'
+                                and a.target=='resident' and a.repeat==1) or a.boundary):
+        p.error('embedding policy requires an isolated strict raw suite')
+    if a.keep_embedding and not a.boundary:
+        p.error('embedding capture needs --boundary')
+    if a.boundary:
+        if (any((a.raw,a.raw_sequence,a.state,a.routes,a.serve,a.incremental,a.capture,a.width,a.margins))
+                or a.mode!='none' or a.repeat!=1 or a.ub!=128 or a.cores!='little'
+                or not (a.target=='cpu' and not (a.strict or a.sampling or a.layout)
+                        or a.target=='resident' and a.strict and a.sampling and a.layout and a.math=='fp16')):
+            p.error('boundary requires CPU or strict resident ordinary decoding')
+        a.trace=True
     if a.cca_shaped and (a.cca or a.top1 or a.legacy or not a.layout or a.serve):
         p.error('shaped CCA needs a standalone layout trial')
     if a.top1 and (a.legacy or a.cca or not a.layout or a.serve or a.routes):
@@ -326,7 +394,7 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
     (out/'config.json').write_text(json.dumps(vars(a),indent=2))
     # Only the guarded child runs the model.
-    cmd=[sys.executable,str(GUARD),'--monitor-memory','--stop-c','75','--growth-gib','3','--seconds','120' if (a.state or a.maps or a.cca or a.top1 or a.cca_shaped) else '1800',
+    cmd=[sys.executable,str(GUARD),'--monitor-memory','--stop-c','75','--growth-gib','3','--seconds','120' if (a.raw or a.timeline or a.boundary or a.state or a.maps or a.cca or a.top1 or a.cca_shaped) else '1800',
          '--','taskset','-c',CORES[a.cores][0],sys.executable,'-c',
          'from scripts.npu.run import *; d=Path(sys.argv[1]); trial(argparse.Namespace(**json.loads((d/"config.json").read_text())),d)',str(out)]
     with (out/'guard.log').open('x') as log:
