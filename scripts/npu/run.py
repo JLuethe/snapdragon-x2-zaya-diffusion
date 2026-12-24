@@ -255,6 +255,12 @@ def trial(args, out):
                 raise RuntimeError('missing instrumentation')
             if args.layout and str(layout/'libllama.so.1') not in Path(f'/proc/{proc.pid}/maps').read_text():
                 raise RuntimeError('missing layout build')
+            if getattr(args,'chat',False):
+                from scripts.npu.chat import chat
+                if str(plugin) not in Path(f'/proc/{proc.pid}/maps').read_text():
+                    raise RuntimeError('Paired projection plugin was not loaded')
+                chat(url)
+                cases=[]
             if args.incremental:
                 from scripts.npu.margins import incremental
                 incremental(url,out)
@@ -308,6 +314,7 @@ def main():
     p.add_argument('--queue',action='store_true')
     p.add_argument('--experts',action='store_true')
     p.add_argument('--blocking',action='store_true')
+    p.add_argument('--chat',action='store_true')
     p.add_argument('--serve',action='store_true')
     p.add_argument('--checkpoints-off',action='store_true')
     p.add_argument('--raw',action='store_true',help='run all 14 raw cases from compare.py')
@@ -337,6 +344,9 @@ def main():
     p.add_argument('--fused-probe',action='store_true',help='short probes of all four raw divergence families')
     p.add_argument('--small-buffers',action='store_true',help='512 MiB static weight buffer packing target')
     a=p.parse_args()
+    if a.chat and (not a.fused_dir or a.fused_layers!=4 or a.fused_roles!='qkv'
+                   or a.mode!='draft-tidar' or a.trace or a.maps or a.small_buffers):
+        p.error('Use ./run-zaya --chat')
     if a.small_buffers and (a.serve or a.target!='resident' or not a.strict or not (a.fused_probe or a.fused_dir or a.raw)):
         p.error('small buffers only apply to standalone strict QKV trials')
     if a.fused_roles!='qkv' and not a.fused_dir:
@@ -346,12 +356,12 @@ def main():
     if a.fused_dir or a.fused_probe or a.small_buffers:
         if (a.target!='resident' or not (a.strict and a.sampling and a.layout and a.math=='fp16')
             or a.ub!=128 or a.repeat!=1 or a.cores!='little' or a.draft_max!=7
-            or sum([a.raw,a.fused_probe,a.raw_sequence])!=1
+            or sum([a.raw,a.fused_probe,a.raw_sequence,a.chat])!=1
             or any((a.flat_embedding,a.embedding_f32,a.boundary,a.timeline,a.routes,a.state,a.cca,a.cca_shaped,
                     a.legacy,a.top1,a.no_fuse,a.no_lower,a.qkv,a.hvx_attention,a.vector,a.vocab,a.experts,
                     a.queue,a.margins,a.incremental,a.capture,a.width,a.serve,a.blocking))):
             p.error('use strict standard resident settings for QKV probes')
-        if not a.raw:
+        if not a.raw and not a.chat:
             a.trace=True
     if (a.boundary or a.timeline or a.embedding_f32 or a.flat_embedding) and (
             a.legacy or a.cca or a.cca_shaped or a.top1 or a.routes or a.state or a.serve
@@ -433,6 +443,16 @@ def main():
     refs=Path('/sys/module/fastrpc/refcnt')
     if a.target!='cpu' and int(refs.read_text())!=0:
         raise RuntimeError('FastRPC in use before trial')
+    if a.chat:
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=ROOT/'local/npu',prefix='chat.') as folder:
+            result=subprocess.run([sys.executable,str(GUARD),'--monitor-memory','--stop-c','75',
+                '--growth-gib','1','--seconds','7200','--','taskset','-c','0-3',sys.executable,'-c',
+                'from scripts.npu.run import *; trial(argparse.Namespace(**json.loads(sys.argv[1])),Path(sys.argv[2]))',
+                json.dumps(vars(a)),folder])
+            if int(refs.read_text()):
+                raise RuntimeError('FastRPC still in use. Stop device testing.')
+            raise SystemExit(result.returncode)
     out=ROOT/'local/npu'/a.name
     out.mkdir(parents=True, exist_ok=False)
     (out/'config.json').write_text(json.dumps(vars(a),indent=2))

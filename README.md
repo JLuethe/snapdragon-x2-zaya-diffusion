@@ -46,6 +46,8 @@ Use `./run-zaya --hexagon` on the prepared A16 for hybrid inference. Hexagon run
 
 ## Run on the prepared A16
 
+For terminal chat on the prepared Zenbook, run `./run-zaya --chat` in your SSH session. Wait for `You >` and type a message. Use `/new` to clear the conversation and `/quit` to shut down. Keep AC connected and run only one guarded session at a time. This experimental mode uses [four custom projection layers with two-forward TiDAR](NPU-FUSED.md#terminal-chat). It can give incorrect answers, including on simple arithmetic.
+
 From this checkout, run `./run-zaya` and open [the local server](http://127.0.0.1:8080). The launcher uses the sibling HexEngine lab guard, requires AC power and stops after two hours or at the thermal cutoff. Stop it earlier with Ctrl+C. To test speculation, use `./run-zaya draft-tidar` or `./run-zaya draft-tidar-sf` instead. New checkouts need the [runtime build and Q4_K_M download](REPRODUCE.md).
 
 For the optional [consistent CPU build](REPRODUCE.md#compare-q4_k_m-with-consistent-cpu-kernels), use `./run-zaya --consistent` and compare it with `./run-zaya --consistent draft-tidar-sf`. The original launcher defaults are unchanged.

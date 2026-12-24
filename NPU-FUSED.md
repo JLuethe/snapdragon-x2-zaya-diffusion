@@ -142,3 +142,11 @@ Pass all completed trial names together when exporting the final aggregate. Keep
 Include one standard raw control per decoding mode and buffer setting in the same report command as the raw candidates. For a smaller-buffer control use the same strict options as the candidate with `--small-buffers --raw` and omit `--fused-dir` and `--fused-layers`. The report rejects missing or ambiguous controls. A short probe cannot stand in for a full control.
 
 The `vs_archive` comparison tracks the 19 [previous failures](results/npu/raw.csv) across 42 requests. The `vs_control` comparison isolates changes against the supplied control. Each lists recovered, newly regressed and unresolved requests, plus unresolved cases that diverged earlier. Review both comparisons even if the total number of matches is unchanged. Recovery requires matching the entire CPU token stream and stop reason at the original limit.
+
+## Terminal chat
+
+From a prepared checkout with the local paired build, run `ZAYA_CHAT_BUILD="$paired" ./run-zaya --chat`. For a reusable local default, set `local/npu/chat-build` to a symlink to the paired directory. The tested Zenbook already has that link. The paired binaries remain local.
+
+The chat launcher uses the same strict resident path with four custom Q/K/V layers, two-forward TiDAR and greedy sampling. It starts a loopback server on a temporary port and streams the replies in the terminal. No SSH port forwarding is needed. Each request sends the conversation again with prompt caching disabled. The context is 4,096 tokens and replies are capped at 512 tokens. Type `/new` for a fresh conversation, or `/quit` to stop. Temporary logs are removed on normal exit. The terminal scrollback can retain messages.
+
+The existing AC, memory, storage and 75 °C guards apply. The session ends after two hours. If another guarded process holds the lab lock, close that session before launching chat. Stop on any FastRPC failure. A multi-turn smoke test recalled a previously supplied word, but the model also answered 2 + 3 incorrectly in both a fresh conversation and after a reset.

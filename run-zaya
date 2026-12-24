@@ -4,6 +4,21 @@ set -euo pipefail
 cd "$(dirname "$0")"
 server=build/bin/llama-server
 mode=none
+if [[ ${1:-} == --chat ]]; then
+    if (( $# != 1 )); then echo "Usage: ./run-zaya --chat" >&2; exit 2; fi
+    paired=${ZAYA_CHAT_BUILD:-local/npu/chat-build}
+    if [[ ! -f "$paired/build.sha256" ]]; then
+        echo "Set ZAYA_CHAT_BUILD to the paired build directory. See NPU-FUSED.md." >&2
+        exit 1
+    fi
+    if ! flock -n "$HOME/.x2-lab.lock" true; then
+        echo "The X2 lab is busy. Close the other chat or wait for its guarded run to finish." >&2
+        exit 1
+    fi
+    echo "Starting local ZAYA chat. Keep AC connected and type /quit to stop."
+    exec python3 scripts/npu/run.py chat --chat --target resident --layout --strict --sampling \
+        --math fp16 --mode draft-tidar --fused-dir "$paired" --fused-layers 4
+fi
 if [[ ${1:-} == --npu-only ]]; then
     shift
     if (( $# > 1 )); then echo "Expected one decoding mode" >&2; exit 2; fi
