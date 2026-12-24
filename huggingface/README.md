@@ -41,7 +41,7 @@ Pip’s story takes a turn at “a”. ZAYA keeps three guesses, adds “two” 
 
 [Zyphra’s architecture notes](https://www.zyphra.com/our-work/zaya1.5-8b-diffusion) explain how the model checks the current draft and prepares 16 blank positions in the same pass.
 
-## What we tested
+## CPU validation
 
 The 6.45 GB Q4_K_M conversion preserves all three draft tensors and a block size of 16. The draft projection uses Q8_0 and both Markov matrices use F16. We tested ordinary decoding and both TiDAR modes from [llama.cpp PR #35031](https://github.com/ggml-org/llama.cpp/pull/35031).
 
@@ -49,7 +49,25 @@ On Q4_K_M, both TiDAR modes accepted drafts and matched ordinary greedy decoding
 
 On BF16, both TiDAR modes accepted drafts and matched the BF16 baseline on the same three chat prompts with repacking disabled. We verified all 671,096,320 retained BF16 draft-head values against the source tensors. With repacking disabled, both BF16 modes matched 13 of 14 raw completions. Both diverged at output token 20 on the long prompt. On a retest of that prompt alone, the optional backend preserved all 48 ordinary tokens and both modes matched them. The chat checks compare modes within each file. They do not establish equivalence between quantizations or answer quality.
 
-Next we’ll replay the first mismatched tokens and compare scores in BF16 and Q4_K_M. The [GitHub project](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion) includes [per-request results](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion/tree/main/results), [build instructions](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion/blob/main/REPRODUCE.md) and [file checksums](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion/blob/main/results/SHA256SUMS).
+## Snapdragon X2 NPU results · 23 December 2026
+
+Short Q4_K_M hardware traces recorded work in all 40 transformer blocks and greedy token selection on Hexagon v81. **Full NPU-only inference remains experimental.** The server still compares draft tokens on the host, and some outputs differ from CPU.
+
+| Hexagon decoding mode | Exact matches against ordinary CPU decoding |
+|---|---:|
+| Ordinary | 11 of 14 |
+| Two-forward TiDAR | 6 of 14 |
+| Single-forward TiDAR | 6 of 14 |
+
+These are [raw completion checks](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion/blob/main/NPU-BENCHMARKS.md#raw-completion-regression-gate) against a fresh CPU reference under matched settings. They measure token agreement. The separate CPU tests compare decoding modes within each file.
+
+Two experimental changes preserved all 14 outputs of their respective Hexagon controls. One selects the highest-scoring expert directly. The other computes both convolution taps together while preserving the original tensor shapes for addition.
+
+A [standalone test](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion/blob/main/NPU-ARCHITECTURE.md#direct-greedy-verification-fixture) reused one device graph to check how many of seven guesses to keep. It passed all eight possibilities, from rejecting the first guess to accepting all seven. Integrating that check into live generation is still ahead.
+
+For a first run, use ordinary Q4_K_M decoding on CPU. The NPU experiments require the [custom runtime and setup](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion/blob/main/NPU-PLAN.md). The published GGUF files are unchanged.
+
+The [GitHub project](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion) includes [per-request results](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion/tree/main/results), [build instructions](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion/blob/main/REPRODUCE.md) and [file checksums](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion/blob/main/results/SHA256SUMS).
 
 ## Source and license
 

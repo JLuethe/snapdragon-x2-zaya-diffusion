@@ -4,7 +4,7 @@ Can a Snapdragon X2 Elite Extreme finish a coding request faster by drafting and
 
 **Experimental weights** · [Q4_K_M (6.45 GB)](https://huggingface.co/Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF/resolve/main/ZAYA1.5-8B-Diffusion-TiDAR-Q4_K_M.gguf?download=true) · [BF16 reference (19.12 GB)](https://huggingface.co/Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF/resolve/main/ZAYA1.5-8B-Diffusion-TiDAR-BF16.gguf?download=true) · [SHA-256](results/SHA256SUMS) · [Run instructions](REPRODUCE.md#download-one-published-gguf)
 
-Start with Q4_K_M and ordinary decoding. Both TiDAR modes matched their respective baseline on three short chat prompts for each file. On raw Q4_K_M requests, each mode matched 11/14 with the stock server and 14/14 with the [optional CPU workaround](results/consistency.md). The workaround also changed eight ordinary outputs. In the [BF16 raw tests](results/README.md#bf16-raw-completions), both modes matched 13/14. The long prompt diverged at token 20. Both modes matched on a focused retest with the workaround.
+Start with Q4_K_M and ordinary CPU decoding. Both TiDAR modes matched their respective baseline on three short chat prompts for each file. On raw Q4_K_M requests, each mode matched 11/14 with the stock server and 14/14 with the [optional CPU workaround](results/consistency.md). The workaround also changed eight ordinary outputs. In the [BF16 raw tests](results/README.md#bf16-raw-completions), both modes matched 13/14. The long prompt diverged at token 20. Both modes matched on a focused retest with the workaround.
 
 ## How ZAYA runs on Snapdragon
 
@@ -22,9 +22,23 @@ Pip’s story takes a turn at “a”. ZAYA keeps three guesses, adds “two” 
 
 [Plan and build](NPU-PLAN.md) · [Checklist](NPU-PROGRESS.md) · [Execution design](NPU-ARCHITECTURE.md) · [Compatibility](NPU-COMPATIBILITY.md) · [Measurements](NPU-BENCHMARKS.md) · [Blockers](NPU-BLOCKERS.md)
 
-The experimental `./run-zaya --npu-only` launcher rejects CPU graph computation and host sampling. Short hardware probes recorded all forty blocks and greedy selection on HTP0 in ordinary and both TiDAR modes. Raw completions still diverge. Full numerical correctness and zero host model computation remain open. The twelve performance cores are faster on the current chat benchmark.
+### Snapdragon X2 NPU results · 23 December 2026
 
-The rebuilt single-attempt plugins passed [five post-reboot probes](NPU-PROGRESS.md#post-reboot-validation). The original mapping failure remains unexplained. Throughput measurements predate the rebuild.
+Short Q4_K_M hardware traces recorded work in all 40 transformer blocks and greedy token selection on Hexagon v81. **Full NPU-only inference remains experimental.** The server still compares draft tokens on the host, and some outputs differ from CPU.
+
+| Hexagon decoding mode | Exact matches against ordinary CPU decoding |
+|---|---:|
+| Ordinary | 11 of 14 |
+| Two-forward TiDAR | 6 of 14 |
+| Single-forward TiDAR | 6 of 14 |
+
+These are [raw completion checks](NPU-BENCHMARKS.md#raw-completion-regression-gate) against a fresh CPU reference under matched settings. They measure token agreement. The separate CPU tests compare decoding modes within each file.
+
+Two experimental changes preserved all 14 outputs of their respective Hexagon controls. One selects the highest-scoring expert directly. The other computes both convolution taps together while preserving the original tensor shapes for addition.
+
+A [standalone test](NPU-ARCHITECTURE.md#direct-greedy-verification-fixture) reused one device graph to check how many of seven guesses to keep. It passed all eight possibilities, from rejecting the first guess to accepting all seven. Integrating that check into live generation is still ahead.
+
+The experimental `./run-zaya --npu-only` launcher rejects CPU graph computation and host sampling. The twelve performance cores were faster on the measured chat workload. Those throughput measurements predate the plugin rebuild. The previously failing FastRPC allocation succeeded after reboot, though the original failure remains unexplained.
 
 ### Projection-only hybrid
 
@@ -51,10 +65,9 @@ The first command should exit 1 for the inspected revision. Exit 0 means the exp
 
 ## Next steps
 
-1. Check whether a narrower CPU change can keep agreement while preserving the stock ordinary outputs.
-2. Compare BF16 and Q4_K_M under matched settings. Check longer chat prompts and exact output boundaries.
-3. Compare the Hexagon draft projection with the CPU on longer prompts, measuring acceptance, latency and energy.
-4. Update the experimental release notes as the comparison expands.
+1. Trace the first [layer-zero state differences](NPU-COMPATIBILITY.md#persistent-attention-and-convolution-state) after prompt processing.
+2. Connect on-device draft verification to live sampling and test rollback and end-of-sequence handling.
+3. Audit remaining CPU computation and compare performance again once output agreement improves.
 
 ## License
 
