@@ -42,3 +42,14 @@
 - [x] Identify the two-tap CCA projection as a hot single-token path. Prototype a batched view of both taps. Verify the indexing independently on CPU.
 - [x] Investigate the [FastRPC mapping stop](NPU-BLOCKERS.md#hardware-stop-on-23-december-2026) and compile single-attempt host plugins. No further DSP run.
 - [ ] Resolve mapping lifetime and memory pressure. Validate the rebuilt host libraries, then measure CCA on device only after safety checks. Capture matched incremental states for the raw boundaries before promoting any experimental dispatch.
+
+## Pre-reboot handoff · 23 December 2026
+
+The server was stopped and the FastRPC module reference count was zero. All 16 offline tests passed. The [benchmark tables](NPU-BENCHMARKS.md) describe the earlier host plugins. The single-attempt replacements compiled, and the paired convolution passed 5,120 synthetic CPU checks. Neither result establishes device readiness.
+
+### Resume after reboot
+
+1. Confirm AC power, available memory, memory pressure, thermal headroom, the storage reserve and idle FastRPC references. Keep the lab guard active for every hardware test.
+2. Review the [mapping failure](NPU-BLOCKERS.md#hardware-stop-on-23-december-2026). Start with one isolated small-buffer mapping and teardown diagnostic. Check the return status and reference count before loading weights. Stop on any failure. A reboot alone does not establish that the issue is fixed.
+3. Validate the standard single-attempt plugin before trying either optimization. Compare the nine-token ordinary probe to the [saved IDs and device counters](results/npu/profiles.json), then check both TiDAR paths separately.
+4. Investigate the [raw differences](results/npu/raw.csv) using incremental captures at sequence token 11 and long-prompt token 2. Keep the expert policy and paired convolution experimental until they pass independent correctness checks.
