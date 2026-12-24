@@ -2,15 +2,17 @@
 
 Can a Snapdragon X2 Elite Extreme finish a coding request faster by drafting and verifying several tokens at once? This independent project compares ordinary decoding with two TiDAR self-speculative modes on a 48 GB ASUS Zenbook A16 running ARM64 Linux.
 
-[CPU build and test instructions](REPRODUCE.md) · [Experiment plan](PLAN.md) · [Model releases](https://huggingface.co/Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF) · [Upstream model](https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion)
-
-**[First CPU results](results/README.md) • 23 December 2026** — The ARM64 server runs all three modes. On four lower-frequency cores, ordinary decoding reached 37.1–37.5 tokens/s on three short chat prompts. Both TiDAR modes matched those outputs and ran slower. Three raw completion cases diverged, so the GGUF remains local pending investigation.
-
 ## How ZAYA runs on Snapdragon
 
 [![Pip shows how ZAYA checks seven guesses, prepares 16 blanks for the next draft and runs on Snapdragon X2.](graphics/zaya-on-snapdragon.png)](graphics/zaya-on-snapdragon.png)
 
+Pip’s story takes a turn at “a”. ZAYA keeps three guesses, adds “two” as the fourth token, then uses positions 5 through 11 for the next seven guesses.
+
 [Full-size infographic (2880 × 1800)](graphics/zaya-on-snapdragon.png) · [Printable PDF](graphics/zaya-on-snapdragon.pdf) · [Editable SVG](graphics/zaya-on-snapdragon.svg) · [Pip, our project mascot](graphics/pip.png) · [Zyphra’s explanation of single-forward decoding](https://www.zyphra.com/our-work/zaya1.5-8b-diffusion)
+
+[CPU build and test instructions](REPRODUCE.md) · [Experiment plan](PLAN.md) · [Hugging Face model card](https://huggingface.co/Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF) · [Upstream model](https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion)
+
+**[First CPU results](results/README.md) • 23 December 2026** — The ARM64 server runs all three modes. On four lower-frequency cores, ordinary decoding reached 37.1–37.5 tokens/s on three short chat prompts. Both TiDAR modes matched those outputs and ran slower. Three raw completion cases diverged, so the GGUF remains local pending investigation.
 
 ## Run on the prepared A16
 
