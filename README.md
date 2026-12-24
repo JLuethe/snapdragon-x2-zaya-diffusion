@@ -18,6 +18,10 @@ Pip’s story takes a turn at “a”. ZAYA keeps three guesses, adds “two” 
 
 **[First CPU results](results/README.md) • 23 December 2026** — The ARM64 server runs all three modes. On four lower-frequency cores, ordinary decoding reached 37.1–37.5 tokens/s on three short chat prompts. Both TiDAR modes matched those outputs and ran slower. These rates are for Q4_K_M. The BF16 run used different repacking settings.
 
+## Hexagon NPU preview
+
+Use `./run-zaya --hexagon` on the prepared A16 for hybrid inference. Hexagon runs the TiDAR draft projection and Oryon verifies the candidates. Both speculative modes matched the ordinary CPU output on three short chat prompts. [Setup, measured operations and limitations](HEXAGON.md)
+
 ## Run on the prepared A16
 
 From this checkout, run `./run-zaya` and open [the local server](http://127.0.0.1:8080). The launcher uses the sibling HexEngine lab guard, requires AC power and stops after two hours or at the thermal cutoff. Stop it earlier with Ctrl+C. To test speculation, use `./run-zaya draft-tidar` or `./run-zaya draft-tidar-sf` instead. New checkouts need the [runtime build and Q4_K_M download](REPRODUCE.md).
@@ -41,7 +45,7 @@ The first command should exit 1 for the inspected revision. Exit 0 means the exp
 
 1. Check whether a narrower CPU change can keep agreement while preserving the stock ordinary outputs.
 2. Compare BF16 and Q4_K_M under matched settings. Check longer chat prompts and exact output boundaries.
-3. Profile the cost of verification and draft projection before choosing any Hexagon or Adreno work.
+3. Compare the Hexagon draft projection with the CPU on longer prompts, measuring acceptance, latency and energy.
 4. Update the experimental release notes as the comparison expands.
 
 ## License

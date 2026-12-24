@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Keep target verification on the CPU. Only the TiDAR projection goes to HTP0.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+htp=$root/local/hexagon
+rpc=${FASTRPC_LIB:-$root/../X2-NVIDIA-Nemotron-Labs-Dory2.0/.local/v04/rpc-lib}
+for lib in "$rpc/libcdsprpc.so" "$htp/libggml-hexagon.so" "$htp/dsp/libggml-htp-v81.so"; do
+    if [[ ! -r "$lib" ]]; then
+        echo "Missing $lib. See HEXAGON.md." >&2
+        exit 1
+    fi
+done
+if [[ ! -r /dev/fastrpc-cdsp || ! -w /dev/fastrpc-cdsp ]]; then
+    echo "This account needs access to /dev/fastrpc-cdsp." >&2
+    exit 1
+fi
+export GGML_BACKEND_PATH="$htp/libggml-hexagon.so"
+export LD_LIBRARY_PATH="$htp/dsp:$rpc:$root/build/bin"
+export ADSP_LIBRARY_PATH="$htp/dsp"
+export GGML_HEXAGON_HOSTBUF=0
+export GGML_NO_BACKTRACE=1
+server=$root/build/bin/llama-server
+if [[ ${1:-} == --list-devices ]]; then
+    exec "$server" --list-devices
+fi
+if [[ ${ZAYA_CONSISTENT:-0} == 1 ]]; then
+    server=$root/scripts/consistent-server
+fi
+opts=(--device HTP0 --fit off --no-host --no-op-offload -ub 128 -ot '^tidar_output[.]weight$=HTP0')
+if [[ ${GGML_HEXAGON_PROFILE:-0} != 0 ]]; then
+    opts+=(--verbose)
+fi
+exec "$server" "${opts[@]}" "$@"

@@ -1,0 +1,76 @@
+{
+  "tensor": "tidar_output.weight",
+  "device": "HTP0",
+  "kernels": {
+    "hmx-w8a8": 16
+  },
+  "positions_per_call": {
+    "7": 16
+  },
+  "calls": [
+    {
+      "usec": 13430,
+      "cycles": 28364224
+    },
+    {
+      "usec": 12413,
+      "cycles": 26217741
+    },
+    {
+      "usec": 12296,
+      "cycles": 25970807
+    },
+    {
+      "usec": 12392,
+      "cycles": 26172494
+    },
+    {
+      "usec": 12361,
+      "cycles": 26108552
+    },
+    {
+      "usec": 12327,
+      "cycles": 26035770
+    },
+    {
+      "usec": 12285,
+      "cycles": 25946612
+    },
+    {
+      "usec": 12347,
+      "cycles": 26077331
+    },
+    {
+      "usec": 12420,
+      "cycles": 26231207
+    },
+    {
+      "usec": 12295,
+      "cycles": 25967682
+    },
+    {
+      "usec": 12385,
+      "cycles": 26158889
+    },
+    {
+      "usec": 12318,
+      "cycles": 26015852
+    },
+    {
+      "usec": 12320,
+      "cycles": 26020688
+    },
+    {
+      "usec": 12314,
+      "cycles": 26007409
+    },
+    {
+      "usec": 12339,
+      "cycles": 26060202
+    },
+    {
+      "usec": 12547,
+      "cycles": 26501266
+    }
+  ]
+}
