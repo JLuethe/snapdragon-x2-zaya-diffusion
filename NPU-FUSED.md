@@ -59,7 +59,7 @@ The default replay matched all seven recorded static weight allocation sizes in 
 | 576 | 13 | 576 | 6,672 |
 | 640 | 13 | 578 | 6,672 |
 
-The 512 MiB plan avoids the failed 922 MiB allocation. The 570,431,872-byte TiDAR output tensor stays intact and occupies a 546 MiB allocation with padding. Smaller individual requests increase the number of maps and do not reduce total weight memory. The replay cannot establish whether a live FastRPC mapping will succeed. No device was opened for these checks.
+The 512 MiB plan avoids the failed 922 MiB allocation. The 570,431,872-byte TiDAR output tensor stays intact and occupies a 546 MiB allocation with padding. Smaller individual requests increase the number of maps and do not reduce total weight memory. The replay used no device. A subsequent [live check](NPU-BLOCKERS.md#fused-projection-control) confirmed the 16 allocation sizes but stopped at a 398 MiB FastRPC mapping.
 
 With the private map-standard log and paired build available, reproduce the estimates from the repository root using the guard array above.
 

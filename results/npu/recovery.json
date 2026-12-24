@@ -1,0 +1,17 @@
+{
+  "packing_target_mib": 512,
+  "matched_weight_allocations": 16,
+  "successful_weight_maps_bytes": [
+    471859200,
+    450887680,
+    419430400
+  ],
+  "failed_weight_map_bytes": 417333248,
+  "profile_events": 0,
+  "responses": 0,
+  "refs": {
+    "before": 0,
+    "after": 0,
+    "exit_code": 1
+  }
+}
