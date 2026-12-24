@@ -18,7 +18,13 @@ Pip’s story takes a turn at “a”. ZAYA keeps three guesses, adds “two” 
 
 **[First CPU results](results/README.md) • 23 December 2026** — The ARM64 server runs all three modes. On four lower-frequency cores, ordinary decoding reached 37.1–37.5 tokens/s on three short chat prompts. Both TiDAR modes matched those outputs and ran slower. These rates are for Q4_K_M. The BF16 run used different repacking settings.
 
-## Hexagon NPU preview
+## Primary engineering goal — ZAYA on Hexagon v81
+
+[Plan and build](NPU-PLAN.md) · [Checklist](NPU-PROGRESS.md) · [Execution design](NPU-ARCHITECTURE.md) · [Compatibility](NPU-COMPATIBILITY.md) · [Measurements](NPU-BENCHMARKS.md) · [Blockers](NPU-BLOCKERS.md)
+
+The experimental `./run-zaya --npu-only` launcher rejects CPU graph computation and host sampling. Short hardware probes recorded all forty blocks and greedy selection on HTP0 in ordinary and both TiDAR modes. Raw completions still diverge. Full numerical correctness and zero host model computation remain open. The twelve performance cores are faster on the current chat benchmark.
+
+### Projection-only hybrid
 
 Use `./run-zaya --hexagon` on the prepared A16 for hybrid inference. Hexagon runs the TiDAR draft projection and Oryon verifies the candidates. Both speculative modes matched the ordinary CPU output on three short chat prompts. [Setup, measured operations and limitations](HEXAGON.md)
 

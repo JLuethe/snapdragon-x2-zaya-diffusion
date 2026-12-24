@@ -1,0 +1,242 @@
+trial,op,kernel,types,calls,us,cycles
+expert-probe,ADD,nhvx,f16 x f16 -> f16,1428,4007,9859772
+expert-probe,ADD,nhvx,f16 x f32 -> f16,1206,4815,11326514
+expert-probe,ADD,nhvx,f32 x f16 -> f32,6,27,64033
+expert-probe,ADD_NX,nhvx,f16 x f16 x f16 x f16 -> f16,240,963,2254431
+expert-probe,ARGMAX,nhvx,f16 -> i32,28,48,129523
+expert-probe,ARGMAX,nhvx,f32 -> i32,48,270,632718
+expert-probe,ARGSORT,argsort,f16 -> i32,240,7954,17060091
+expert-probe,CONCAT,----,f16 x f16 -> f16,1680,5738,14097633
+expert-probe,CONCAT,----,f32 x f16 -> f16,480,3057,6970698
+expert-probe,CONCAT,----,i32 x i32 -> i32,24,36,98446
+expert-probe,CONT,----,f16 -> f16,1194,2094,5677871
+expert-probe,CONT,----,f16 -> f32,6,28,67884
+expert-probe,CPY,----,f32 x i32 -> i32,508,577,1724890
+expert-probe,CPY,----,i32 x f32 -> f32,4,31,70631
+expert-probe,CUMSUM,nhvx,f32 -> f32,480,531,1514123
+expert-probe,FENCE_SIGNAL,seq,i8 -> i8,6,28,67148
+expert-probe,FILL,contig,f32,560,466,1480389
+expert-probe,FLASH_ATTN_EXT,hmx-f16-pipe,f16 x f16 x f16 x f16 -> f16,240,6879,14779980
+expert-probe,GELU_ERF,row-block,f16 -> f16,480,2086,4884189
+expert-probe,GET_ROWS,sametype,f16 x i32 -> f16,516,2334,5556740
+expert-probe,GET_ROWS,sametype,f32 x i32 -> f32,542,956,2637670
+expert-probe,GET_ROWS,sametype,i32 x i32 -> i32,24,24,75377
+expert-probe,GET_ROWS,tiled,q6_K x i32 -> f16,6,214,456375
+expert-probe,L2_NORM,row-block,f16 -> f16,480,1415,3555297
+expert-probe,MUL,nhvx,f16 x f16 -> f16,474,1627,3935230
+expert-probe,MUL,nhvx,f16 x f32 -> f16,1434,5932,13989509
+expert-probe,MUL,nhvx,f32 x f16 -> f32,6,30,69505
+expert-probe,MUL,nhvx,f32 x f32 -> f32,6,33,75930
+expert-probe,MUL_MAT,hmx-flat,f32 x f16 -> f16,240,14839,31618959
+expert-probe,MUL_MAT,hmx-tiled,f32 x f16 -> f16,240,1258,2957053
+expert-probe,MUL_MAT,hmx-tiled,q4_K x f16 -> f16,240,9887,21140495
+expert-probe,MUL_MAT,hmx-tiled,q6_K x f32 -> f32,3,44668,94341645
+expert-probe,MUL_MAT,hmx-tiled,q8_0 x f32 -> f16,4,40597,85745485
+expert-probe,MUL_MAT,hvx-tiled,q6_K x f32 -> f32,3,14782,31223987
+expert-probe,MUL_MAT+ADD,hmx-flat,f32 x f16 x f16 -> f16,240,15940,33937604
+expert-probe,MUL_MAT+ADD,hmx-tiled,f32 x f16 x f32 -> f16,480,6663,14612169
+expert-probe,MUL_MAT+ADD,hvx-flat,f16 x f16 x f16 -> f16,28,168,391533
+expert-probe,MUL_MAT+ADD+RMS_NORM+MUL,hmx-tiled+norm,f32 x f16 x f32 x f32 -> f16,240,2509,5555249
+expert-probe,MUL_MAT_ID,hvx-tiled,q4_K x f16 x i32 -> f16,360,190912,403621567
+expert-probe,MUL_MAT_ID,hvx-tiled,q6_K x f16 x i32 -> f16,120,48770,103135486
+expert-probe,MUL_MAT_NX,hmx-tiled+norm,q4_K x q4_K x q4_K x f16 x f32 -> f16 x f16 x f16,120,8943,19028277
+expert-probe,MUL_MAT_NX,hmx-tiled+norm,q4_K x q4_K x q6_K x f16 x f32 -> f16 x f16 x f16,120,10096,21451412
+expert-probe,PAD,k0,f32 -> f32,6,707,1500007
+expert-probe,RMS_NORM+MUL,row-block,f16 x f32 -> f16,240,1012,2451727
+expert-probe,RMS_NORM+MUL,row-block,f32 x f32 -> f32,6,42,96441
+expert-probe,ROPE,----,f16 x i32 -> f16,480,1801,4264238
+expert-probe,SCALE,row-block,f16 -> f16,1200,2072,5802894
+expert-probe,SCALE,row-block,f32 -> f32,480,544,1818164
+expert-probe,SET_ROWS,nhvx,f16 x i32 x f32 -> f32,480,83837,177615541
+expert-probe,SET_ROWS,nhvx,f16 x i64 x f16 -> f16,480,1387,3403347
+expert-probe,SET_ROWS,nhvx,f32 x i64 x f32 -> f32,6,42,98397
+expert-probe,SOFT_MAX,k3,f16 -> f16,480,1495,3607315
+expert-probe,SSM_CONV,prefill,f16 x f32 -> f16,240,1526,3483274
+expert-probe,STEP,row-block,f16 -> f16,240,300,969442
+expert-probe,SUB,nhvx,f16 x f16 -> f16,240,910,2221501
+expert-probe,SWIGLU,nhvx,f16 x f16 -> f16,240,1237,2895309
+expert-probe,TOP_K,top_k,f16 -> i32,4,10527,22237722
+queue-none,ADD,nhvx,f16 x f16 -> f16,1829,2885,8464489
+queue-none,ADD,nhvx,f16 x f32 -> f16,1159,2390,6391503
+queue-none,ADD,nhvx,f32 x f32 -> f32,8,76,169678
+queue-none,ADD_NX,nhvx,f16 x f16 x f16 x f16 -> f16,360,584,1743908
+queue-none,ADD_NX,nhvx,f32 x f32 x f32 -> f32,642,1241,3050358
+queue-none,ARGMAX,nhvx,f32 -> i32,18,136,304342
+queue-none,ARGSORT,argsort,f16 -> i32,360,3079,6910390
+queue-none,CONCAT,----,f16 x f16 -> f16,720,1014,3054996
+queue-none,CONCAT,----,f32 x f16 -> f16,720,2035,4969970
+queue-none,CONT,----,f16 -> f16,799,807,2718151
+queue-none,CONT,----,f16 -> f32,321,471,1445490
+queue-none,CPY,----,f16 x f32 -> f32,720,1312,3544480
+queue-none,CPY,----,f32 x f32 -> f32,80,55,191853
+queue-none,FILL,contig,f32,80,62,223836
+queue-none,FLASH_ATTN_EXT,hmx-f16-pipe,f16 x f16 x f16 x f16 -> f16,40,665,1438843
+queue-none,FLASH_ATTN_EXT,hvx,f16 x f16 x f16 x f16 -> f16,320,2505,5643860
+queue-none,GELU_ERF,row-block,f16 -> f16,720,1625,4437521
+queue-none,GET_ROWS,flat,f16 x i32 -> f32,10,50,118936
+queue-none,GET_ROWS,sametype,f16 x i32 -> f16,729,1075,3227707
+queue-none,GET_ROWS,sametype,f32 x i32 -> f32,97,126,389269
+queue-none,GET_ROWS,sametype,i32 x i32 -> i32,9,8,21793
+queue-none,GET_ROWS,tiled,q6_K x i32 -> f16,1,25,53688
+queue-none,GET_ROWS,tiled,q6_K x i32 -> f32,8,176,384305
+queue-none,L2_NORM,row-block,f16 -> f16,720,1025,3181480
+queue-none,MUL,nhvx,f16 x f16 -> f16,399,904,2465898
+queue-none,MUL,nhvx,f16 x f32 -> f16,868,1951,4982815
+queue-none,MUL,nhvx,f32 x f16 -> f32,321,656,1638290
+queue-none,MUL,nhvx,f32 x f32 -> f32,1292,2420,6456795
+queue-none,MUL_MAT,hmx-flat,f32 x f16 -> f16,40,2027,4322539
+queue-none,MUL_MAT,hmx-tiled,f32 x f16 -> f16,39,198,459797
+queue-none,MUL_MAT,hmx-tiled,q4_K x f16 -> f16,40,1637,3504104
+queue-none,MUL_MAT,hvx-flat,f32 x f16 -> f16,640,47567,101189839
+queue-none,MUL_MAT,hvx-tiled,f32 x f16 -> f16,321,1056,2672927
+queue-none,MUL_MAT,hvx-tiled,q4_K x f16 -> f16,8,119,259230
+queue-none,MUL_MAT,hvx-tiled,q4_K x f16 -> f32,312,5093,11141925
+queue-none,MUL_MAT,hvx-tiled,q6_K x f16 -> f16,160,1549,3423102
+queue-none,MUL_MAT,hvx-tiled,q6_K x f32 -> f32,9,28141,59442157
+queue-none,MUL_MAT+ADD,hmx-flat,f32 x f16 x f16 -> f16,40,2214,4727116
+queue-none,MUL_MAT+ADD,hmx-tiled,f32 x f16 x f32 -> f16,78,1045,2294565
+queue-none,MUL_MAT+ADD,hvx-tiled,f32 x f16 x f32 -> f16,642,8382,18477785
+queue-none,MUL_MAT+ADD+RMS_NORM+MUL,hmx-tiled+norm,f32 x f16 x f32 x f32 -> f16,39,356,790469
+queue-none,MUL_MAT+ADD+RMS_NORM+MUL,hvx-tiled+norm,f32 x f16 x f32 x f32 -> f16,321,2050,4700982
+queue-none,MUL_MAT_ID,hmx-tiled,q4_K x f16 x i32 -> f16,59,26394,55810113
+queue-none,MUL_MAT_ID,hmx-tiled,q6_K x f16 x i32 -> f16,19,9318,19698390
+queue-none,MUL_MAT_ID,hvx-tiled,q4_K x f16 x i32 -> f16,481,17411,37311760
+queue-none,MUL_MAT_ID,hvx-tiled,q6_K x f16 x i32 -> f16,161,5049,10824786
+queue-none,MUL_MAT_NX,hmx-tiled+norm,q4_K x q4_K x q4_K x f16 x f32 -> f16 x f16 x f16,20,1410,3001289
+queue-none,MUL_MAT_NX,hmx-tiled+norm,q4_K x q4_K x q6_K x f16 x f32 -> f16 x f16 x f16,20,1493,3177108
+queue-none,MUL_MAT_NX,hvx-tiled,q4_K x q4_K x f16 -> f16 x f16,160,3045,6625788
+queue-none,MUL_MAT_NX,hvx-tiled+norm,q4_K x q4_K x q4_K x f32 x f32 -> f16 x f16 x f16,160,3971,8559530
+queue-none,PAD,k0,f32 -> f32,9,421,896197
+queue-none,RMS_NORM+MUL,row-block,f16 x f32 -> f16,39,127,310728
+queue-none,RMS_NORM+MUL,row-block,f32 x f32 -> f16,481,1505,3560498
+queue-none,RMS_NORM+MUL,row-block,f32 x f32 -> f32,9,44,101958
+queue-none,ROPE,----,f16 x i32 -> f16,720,1676,4107088
+queue-none,SCALE,row-block,f16 -> f16,1800,2162,6904381
+queue-none,SET_ROWS,nhvx,f16 x i64 x f16 -> f16,720,1806,4632793
+queue-none,SOFT_MAX,k3,f16 -> f16,720,1016,3127986
+queue-none,SSM_CONV,prefill,f16 x f32 -> f16,360,1711,4038862
+queue-none,STEP,row-block,f16 -> f16,360,380,1289398
+queue-none,SUB,nhvx,f16 x f16 -> f16,360,497,1588808
+queue-none,SWIGLU,nhvx,f16 x f16 -> f16,360,890,2306399
+queue-draft-tidar,ADD,nhvx,f16 x f16 -> f16,2142,4671,12114368
+queue-draft-tidar,ADD,nhvx,f16 x f32 -> f16,1929,6211,14966278
+queue-draft-tidar,ADD,nhvx,f32 x f16 -> f32,9,31,78178
+queue-draft-tidar,ADD_NX,nhvx,f16 x f16 x f16 x f16 -> f16,360,959,2445970
+queue-draft-tidar,ARGMAX,nhvx,f16 -> i32,28,48,131344
+queue-draft-tidar,ARGMAX,nhvx,f32 -> i32,50,278,648298
+queue-draft-tidar,ARGSORT,argsort,f16 -> i32,360,9179,19790546
+queue-draft-tidar,CONCAT,----,f16 x f16 -> f16,2520,7447,18690502
+queue-draft-tidar,CONCAT,----,f32 x f16 -> f16,720,3207,7537812
+queue-draft-tidar,CONCAT,----,i32 x i32 -> i32,24,36,94892
+queue-draft-tidar,CONT,----,f16 -> f16,1791,2715,7442397
+queue-draft-tidar,CONT,----,f16 -> f32,9,37,85762
+queue-draft-tidar,CPY,----,f32 x i32 -> i32,748,855,2556143
+queue-draft-tidar,CPY,----,i32 x f32 -> f32,4,28,63514
+queue-draft-tidar,CUMSUM,nhvx,f32 -> f32,720,800,2259276
+queue-draft-tidar,FENCE_SIGNAL,seq,i8 -> i8,9,34,87066
+queue-draft-tidar,FILL,contig,f32,800,643,2077705
+queue-draft-tidar,FLASH_ATTN_EXT,hmx-f16-pipe,f16 x f16 x f16 x f16 -> f16,360,6398,13895191
+queue-draft-tidar,GELU_ERF,row-block,f16 -> f16,720,2259,5514477
+queue-draft-tidar,GET_ROWS,sametype,f16 x i32 -> f16,756,2894,6899382
+queue-draft-tidar,GET_ROWS,sametype,f32 x i32 -> f32,782,1384,3809463
+queue-draft-tidar,GET_ROWS,sametype,i32 x i32 -> i32,25,28,87206
+queue-draft-tidar,GET_ROWS,tiled,q6_K x i32 -> f16,9,257,551444
+queue-draft-tidar,L2_NORM,row-block,f16 -> f16,720,1735,4428170
+queue-draft-tidar,MUL,nhvx,f16 x f16 -> f16,711,2017,5079484
+queue-draft-tidar,MUL,nhvx,f16 x f32 -> f16,2151,6981,17312789
+queue-draft-tidar,MUL,nhvx,f32 x f16 -> f32,9,33,79920
+queue-draft-tidar,MUL,nhvx,f32 x f32 -> f32,9,44,101706
+queue-draft-tidar,MUL_MAT,hmx-flat,f32 x f16 -> f16,360,21018,44785802
+queue-draft-tidar,MUL_MAT,hmx-tiled,f32 x f16 -> f16,320,1587,3689705
+queue-draft-tidar,MUL_MAT,hmx-tiled,q4_K x f16 -> f16,320,13292,28437389
+queue-draft-tidar,MUL_MAT,hmx-tiled,q6_K x f32 -> f32,3,44513,94015058
+queue-draft-tidar,MUL_MAT,hmx-tiled,q8_0 x f32 -> f16,4,40139,84780789
+queue-draft-tidar,MUL_MAT,hvx-tiled,f32 x f16 -> f16,120,1551,3402508
+queue-draft-tidar,MUL_MAT,hvx-tiled,q4_K x f16 -> f16,40,1847,3943239
+queue-draft-tidar,MUL_MAT,hvx-tiled,q6_K x f16 -> f16,20,306,668153
+queue-draft-tidar,MUL_MAT,hvx-tiled,q6_K x f32 -> f32,2,11644,24592836
+queue-draft-tidar,MUL_MAT+ADD,hmx-flat,f32 x f16 x f16 -> f16,360,22556,48022894
+queue-draft-tidar,MUL_MAT+ADD,hmx-tiled,f32 x f16 x f32 -> f16,640,8886,19471927
+queue-draft-tidar,MUL_MAT+ADD,hvx-flat,f16 x f16 x f16 -> f16,28,167,387190
+queue-draft-tidar,MUL_MAT+ADD+RMS_NORM+MUL,hmx-tiled+norm,f32 x f16 x f32 x f32 -> f16,320,2964,6607056
+queue-draft-tidar,MUL_MAT+RMS_NORM+MUL,hvx-tiled+norm,f32 x f16 x f32 -> f16,40,296,654777
+queue-draft-tidar,MUL_MAT_ID,hmx-tiled,q4_K x f16 x i32 -> f16,480,309216,653623813
+queue-draft-tidar,MUL_MAT_ID,hmx-tiled,q6_K x f16 x i32 -> f16,160,109333,231090096
+queue-draft-tidar,MUL_MAT_ID,hvx-tiled,q4_K x f16 x i32 -> f16,60,9962,21106433
+queue-draft-tidar,MUL_MAT_ID,hvx-tiled,q6_K x f16 x i32 -> f16,20,2778,5889024
+queue-draft-tidar,MUL_MAT_NX,hmx-tiled+norm,q4_K x q4_K x q4_K x f16 x f32 -> f16 x f16 x f16,160,11465,24385294
+queue-draft-tidar,MUL_MAT_NX,hmx-tiled+norm,q4_K x q4_K x q6_K x f16 x f32 -> f16 x f16 x f16,160,12859,27337075
+queue-draft-tidar,MUL_MAT_NX,hvx-tiled,q4_K x q4_K x f16 -> f16 x f16,20,1147,2445171
+queue-draft-tidar,MUL_MAT_NX,hvx-tiled+norm,q4_K x q4_K x q4_K x f16 x f32 -> f16 x f16 x f16,20,1359,2889988
+queue-draft-tidar,PAD,k0,f32 -> f32,5,709,1502536
+queue-draft-tidar,RMS_NORM+MUL,row-block,f16 x f32 -> f16,380,1403,3293515
+queue-draft-tidar,RMS_NORM+MUL,row-block,f32 x f32 -> f32,9,52,122596
+queue-draft-tidar,ROPE,----,f16 x i32 -> f16,720,2125,5402247
+queue-draft-tidar,SCALE,row-block,f16 -> f16,1800,2624,7735970
+queue-draft-tidar,SCALE,row-block,f32 -> f32,720,807,2724598
+queue-draft-tidar,SET_ROWS,nhvx,f16 x i32 x f32 -> f32,720,123435,261491115
+queue-draft-tidar,SET_ROWS,nhvx,f16 x i64 x f16 -> f16,720,1864,4770829
+queue-draft-tidar,SET_ROWS,nhvx,f32 x i64 x f32 -> f32,9,44,105708
+queue-draft-tidar,SOFT_MAX,k3,f16 -> f16,720,1882,4948794
+queue-draft-tidar,SSM_CONV,prefill,f16 x f32 -> f16,360,1992,4571656
+queue-draft-tidar,STEP,row-block,f16 -> f16,360,432,1440537
+queue-draft-tidar,SUB,nhvx,f16 x f16 -> f16,360,998,2607725
+queue-draft-tidar,SWIGLU,nhvx,f16 x f16 -> f16,360,1455,3501919
+queue-draft-tidar,TOP_K,top_k,f16 -> i32,4,10466,22106927
+queue-draft-tidar-sf,ADD,nhvx,f16 x f16 -> f16,1428,4037,9922792
+queue-draft-tidar-sf,ADD,nhvx,f16 x f32 -> f16,1206,4817,11337107
+queue-draft-tidar-sf,ADD,nhvx,f32 x f16 -> f32,6,27,63963
+queue-draft-tidar-sf,ADD_NX,nhvx,f16 x f16 x f16 x f16 -> f16,240,972,2284209
+queue-draft-tidar-sf,ARGMAX,nhvx,f16 -> i32,28,48,130531
+queue-draft-tidar-sf,ARGMAX,nhvx,f32 -> i32,48,258,606620
+queue-draft-tidar-sf,ARGSORT,argsort,f16 -> i32,240,7961,17074694
+queue-draft-tidar-sf,CONCAT,----,f16 x f16 -> f16,1680,5748,14111388
+queue-draft-tidar-sf,CONCAT,----,f32 x f16 -> f16,480,3066,7002318
+queue-draft-tidar-sf,CONCAT,----,i32 x i32 -> i32,24,36,98457
+queue-draft-tidar-sf,CONT,----,f16 -> f16,1194,2044,5599092
+queue-draft-tidar-sf,CONT,----,f16 -> f32,6,27,66510
+queue-draft-tidar-sf,CPY,----,f32 x i32 -> i32,508,579,1735778
+queue-draft-tidar-sf,CPY,----,i32 x f32 -> f32,4,31,68961
+queue-draft-tidar-sf,CUMSUM,nhvx,f32 -> f32,480,537,1524316
+queue-draft-tidar-sf,FENCE_SIGNAL,seq,i8 -> i8,6,26,61894
+queue-draft-tidar-sf,FILL,contig,f32,560,474,1491044
+queue-draft-tidar-sf,FLASH_ATTN_EXT,hmx-f16-pipe,f16 x f16 x f16 x f16 -> f16,240,6850,14715975
+queue-draft-tidar-sf,GELU_ERF,row-block,f16 -> f16,480,2092,4884008
+queue-draft-tidar-sf,GET_ROWS,sametype,f16 x i32 -> f16,516,2271,5467152
+queue-draft-tidar-sf,GET_ROWS,sametype,f32 x i32 -> f32,542,974,2681896
+queue-draft-tidar-sf,GET_ROWS,sametype,i32 x i32 -> i32,24,27,80448
+queue-draft-tidar-sf,GET_ROWS,tiled,q6_K x i32 -> f16,6,219,472238
+queue-draft-tidar-sf,L2_NORM,row-block,f16 -> f16,480,1414,3569177
+queue-draft-tidar-sf,MUL,nhvx,f16 x f16 -> f16,474,1622,3898040
+queue-draft-tidar-sf,MUL,nhvx,f16 x f32 -> f16,1434,6006,14116018
+queue-draft-tidar-sf,MUL,nhvx,f32 x f16 -> f32,6,29,67303
+queue-draft-tidar-sf,MUL,nhvx,f32 x f32 -> f32,6,32,75672
+queue-draft-tidar-sf,MUL_MAT,hmx-flat,f32 x f16 -> f16,240,15058,32055218
+queue-draft-tidar-sf,MUL_MAT,hmx-tiled,f32 x f16 -> f16,240,1265,2981028
+queue-draft-tidar-sf,MUL_MAT,hmx-tiled,q4_K x f16 -> f16,240,10093,21590692
+queue-draft-tidar-sf,MUL_MAT,hmx-tiled,q6_K x f32 -> f32,3,44521,94031840
+queue-draft-tidar-sf,MUL_MAT,hmx-tiled,q8_0 x f32 -> f16,4,40214,84937278
+queue-draft-tidar-sf,MUL_MAT,hvx-tiled,q6_K x f32 -> f32,3,14759,31174555
+queue-draft-tidar-sf,MUL_MAT+ADD,hmx-flat,f32 x f16 x f16 -> f16,240,16221,34510048
+queue-draft-tidar-sf,MUL_MAT+ADD,hmx-tiled,f32 x f16 x f32 -> f16,480,6870,15055981
+queue-draft-tidar-sf,MUL_MAT+ADD,hvx-flat,f16 x f16 x f16 -> f16,28,161,383338
+queue-draft-tidar-sf,MUL_MAT+ADD+RMS_NORM+MUL,hmx-tiled+norm,f32 x f16 x f32 x f32 -> f16,240,2561,5661193
+queue-draft-tidar-sf,MUL_MAT_ID,hmx-tiled,q4_K x f16 x i32 -> f16,360,279860,591453089
+queue-draft-tidar-sf,MUL_MAT_ID,hmx-tiled,q6_K x f16 x i32 -> f16,120,101999,215538145
+queue-draft-tidar-sf,MUL_MAT_NX,hmx-tiled+norm,q4_K x q4_K x q4_K x f16 x f32 -> f16 x f16 x f16,120,9061,19282436
+queue-draft-tidar-sf,MUL_MAT_NX,hmx-tiled+norm,q4_K x q4_K x q6_K x f16 x f32 -> f16 x f16 x f16,120,10000,21268085
+queue-draft-tidar-sf,PAD,k0,f32 -> f32,6,696,1476502
+queue-draft-tidar-sf,RMS_NORM+MUL,row-block,f16 x f32 -> f16,240,1014,2470094
+queue-draft-tidar-sf,RMS_NORM+MUL,row-block,f32 x f32 -> f32,6,41,94603
+queue-draft-tidar-sf,ROPE,----,f16 x i32 -> f16,480,1846,4346899
+queue-draft-tidar-sf,SCALE,row-block,f16 -> f16,1200,2108,5860503
+queue-draft-tidar-sf,SCALE,row-block,f32 -> f32,480,546,1819197
+queue-draft-tidar-sf,SET_ROWS,nhvx,f16 x i32 x f32 -> f32,480,84239,178439289
+queue-draft-tidar-sf,SET_ROWS,nhvx,f16 x i64 x f16 -> f16,480,1412,3472763
+queue-draft-tidar-sf,SET_ROWS,nhvx,f32 x i64 x f32 -> f32,6,38,88433
+queue-draft-tidar-sf,SOFT_MAX,k3,f16 -> f16,480,1497,3606919
+queue-draft-tidar-sf,SSM_CONV,prefill,f16 x f32 -> f16,240,1530,3486113
+queue-draft-tidar-sf,STEP,row-block,f16 -> f16,240,348,1055060
+queue-draft-tidar-sf,SUB,nhvx,f16 x f16 -> f16,240,965,2332036
+queue-draft-tidar-sf,SWIGLU,nhvx,f16 x f16 -> f16,240,1244,2887247
+queue-draft-tidar-sf,TOP_K,top_k,f16 -> i32,4,10518,22216504

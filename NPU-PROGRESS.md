@@ -1,0 +1,35 @@
+# Engineering checklist
+
+## Baseline and attribution
+
+- [x] Preserve CPU and projection-only commands and their prior results. Validate the original hybrid consistency suite.
+- [x] Review HexEngine lab guard and capture hooks, OpenCL attention replay, Dory and Nemotron Decision queue and PRIME work, gguf-precision-lab layout checks and earlier llama.cpp placement patches.
+- [x] Capture observed operations, active placement, metadata, transfers, waits and timed HMX/HVX kernel families. Publish the [matrix](NPU-COMPATIBILITY.md).
+- [x] Run pinned CPU references and isolate the last block with synchronized tensor captures.
+- [ ] Audit arithmetic outside ggml, actual physical memory traffic, cache coherency operations and FastRPC transport time independently.
+
+## Correctness and coverage
+
+- [x] Verify the individual TiDAR projection. Fix strided CCA bias placement. Identify W8A8 numerical sensitivity and switch the experimental runtime to FP16 HMX with HVX available.
+- [x] Compare every active final-block output on the eight-token prefill and one incremental step. Check stride, alignment, valid KV rows, finite values and relative errors.
+- [x] Confirm selected weight families with timed events at 1, 4, 10, 20 and 40 blocks. Check widths 1, 7, 8, 16 and 24 in one block.
+- [x] Move tied embedding, vocabulary projection, both Markov tables, rollback slot generation and greedy selection onto HTP0 in the profiled paths.
+- [x] Test strict refusal with CPU embedding. Test the public launcher on nine tokens in each mode. Match the three fixed chat cases.
+- [ ] Resolve raw completion differences with forced-prefix logits and top-two margins. Verify full-length rollback, multi-microbatch prompts, long generation and EOS boundaries.
+- [ ] Establish all-layer numerical correctness across the suite and independent zero CPU model-compute evidence. These gates remain open.
+
+## Optimization and benchmarking
+
+- [x] Measure performance-core and lower-frequency CPU, one-block hybrid, projection-only hybrid, strict ordinary and both TiDAR modes. Record full CPU thermal stop.
+- [x] Compare polling and blocking queue reads. Profile Q4_K and Q6_K grouped expert work. Implement opt-in small-batch HVX selection with VTCM checks.
+- [x] Inventory existing fused projections and norms, persistent recurrent and KV buffers, device hidden state and cached draft graphs.
+- [ ] Measure shape-specific crossovers for HMX batched matmul and HVX, including Q8_0 and FP16. Quantify repacking and padding costs before implementing new DSP kernels.
+- [ ] Prototype fused router, skip and top-1, fused RMS and activation, grouped expert scheduling and CCA state updates where traces justify them.
+- [ ] Reduce graph rebuilds, allocations, queue batches, host wakeups and hidden-state copies. Verify zero-copy mappings, persistent scratch and graph reuse with counters.
+- [ ] Evaluate fused draft projection and Markov selection, device-side speculative prefix comparison and rollback. Check 1/7/8/16/24 tokens plus actual variable canvas widths.
+- [ ] Obtain reliable power telemetry and total peak RAM. Repeat matched trials across cold and warm starts. Exceed the optimized CPU under the same accuracy and safety conditions. Stretch goals are 50, 75 and 100 decode tokens/s.
+
+## Publication
+
+- [x] Publish reproducible scripts, guard instructions, aggregate measurements, regression tests and limitations. Keep SDK files, model binaries, credentials and private logs out of version control.
+- [ ] Promote a configuration only after its accuracy, host audit and repeated timing gates pass.

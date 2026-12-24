@@ -4,6 +4,11 @@ set -euo pipefail
 cd "$(dirname "$0")"
 server=build/bin/llama-server
 mode=none
+if [[ ${1:-} == --npu-only ]]; then
+    shift
+    if (( $# > 1 )); then echo "Expected one decoding mode" >&2; exit 2; fi
+    exec python3 scripts/npu/run.py serve --serve --target resident --layout --strict --sampling --math fp16 --mode "${1-none}"
+fi
 if [[ ${1:-} == --consistent ]]; then
     server=scripts/consistent-server
     export ZAYA_CONSISTENT=1
@@ -25,7 +30,7 @@ if (( $# > 1 )); then
 fi
 case "$mode" in
     none|draft-tidar|draft-tidar-sf) ;;
-    *) echo "Usage: ./run-zaya [--consistent] [--hexagon] [none|draft-tidar|draft-tidar-sf]" >&2; exit 2 ;;
+    *) echo "Usage: ./run-zaya [--npu-only | [--consistent] [--hexagon]] [none|draft-tidar|draft-tidar-sf]" >&2; exit 2 ;;
 esac
 model=models/ZAYA1.5-8B-Diffusion-TiDAR-Q4_K_M.gguf
 if [[ ! -x build/bin/llama-server || ! -f "$model" ]]; then

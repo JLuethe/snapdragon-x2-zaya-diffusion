@@ -1,0 +1,78 @@
+# Primary objective — all ZAYA neural computation on Hexagon v81
+
+The target is correct autoregressive and TiDAR inference on the Snapdragon X2 Elite Extreme, with Oryon handling tokenization, API service and orchestration. The [checklist](NPU-PROGRESS.md) tracks evidence. Read the [architecture](NPU-ARCHITECTURE.md), [operation matrix](NPU-COMPATIBILITY.md), [measurements](NPU-BENCHMARKS.md) and [open issues](NPU-BLOCKERS.md) together.
+
+## Acceptance gates
+
+1. Record scheduler splits, logical copies and hardware events against the same prompt IDs. Preserve CPU, projection-only and failed controls. A placement line cannot pass this gate.
+2. Compare every active final-block intermediate with a CPU capture. Separate the first rounding difference from the first large error. Keep original files and parameters unchanged.
+3. Profile kernels, queue calls and waits. Optimize only measured bottlenecks. Keep changes opt-in until they reproduce on the raw suite.
+4. Check a single operation, one block, 4, 10, 20 and 40 blocks, then embedding, vocabulary projection, greedy selection and both speculative paths. Require timed weight events per block, no unaccounted model execution and a negative fallback test.
+5. Compare against the best measured CPU on the same inputs. Qualify all-layer correctness before claiming zero CPU model compute. Then target faster decode than the optimized CPU. Track 50, 75 and 100 tokens/s separately as goals.
+6. Publish source, metadata, correctness failures and measurement methods. Exclude private logs, weights, SDK code, objects and credentials.
+
+## Reproduce on the A16
+
+Start with [the pinned build](REPRODUCE.md) and [v81 prerequisites](HEXAGON.md). These experiments require the Unix Makefiles build tree, matching unity sources and object files, sibling lab guard, working PRIME FastRPC library, local Qualcomm headers and a built v81 plugin. The capture comparator needs NumPy. Use a clean checkout of the pinned llama.cpp revision. The generated libraries are private and shadow the original libraries in one process.
+
+```bash
+guard_build() {
+    python3 ../snapdragon-x2-hexengine-lab/scripts/guard.py --monitor-memory \
+        --stop-c 75 --growth-gib 1 --seconds 7200 -- taskset -c 0-3 "$@"
+}
+guard_build scripts/npu/build.sh
+guard_build python3 scripts/npu/layout.py
+guard_build scripts/npu/experts.sh
+# Optional historical control with the original rollback slots
+guard_build python3 scripts/npu/layout.py --legacy
+```
+
+Start one guarded local server at a time on 127.0.0.1 port 8080. Stop it before starting another. The strict launcher uses the FP16 policy with the standard expert solver. The alternate solver is available through the trial harness.
+
+```bash
+./run-zaya --npu-only
+./run-zaya --npu-only draft-tidar
+./run-zaya --npu-only draft-tidar-sf
+```
+
+The following are separate experiments. Each command runs the guard internally. Use a unique label for new trials. Check the previous result, temperatures and FastRPC cleanup before continuing. Never loop on errors. Do not repeat the thermal stop.
+
+```bash
+python3 scripts/npu/smoke.py none
+scripts/npu/widths.sh shape
+scripts/npu/scale.sh scale
+scripts/npu/bench.sh ref reference
+scripts/npu/bench.sh head hybrid
+scripts/npu/bench.sh queue profile
+scripts/npu/bench.sh device resident
+scripts/npu/bench.sh sleep blocking
+scripts/npu/bench.sh expert experts
+scripts/npu/bench.sh raw raw
+scripts/npu/bench.sh standard raw-standard
+python3 scripts/npu/run.py raw-cpu --raw --checkpoints-off
+```
+
+For individual probes, use the same eight-token prefix. The deliberately rejected block trial must fail with a CPU GET_ROWS message. The legacy trials reproduce incorrect results.
+
+```bash
+probe() {
+    python3 scripts/npu/run.py "$@" --trace --width 8 --cases sequence --tokens 2
+}
+probe orig8 --target block
+probe layout8 --target block --layout
+probe live-hvx --target block --layout --math hvx
+probe fp16-trace --target block --layout --math fp16
+probe cap8-cpu --layout --capture
+probe cap8-block --target block --layout --capture
+probe cap8-hvx --target block --layout --capture --math hvx
+probe cap8-nofwht --target block --layout --capture --math nofwht
+probe fp16-capture --target block --layout --capture --math fp16
+guard_build python3 scripts/npu/diff.py local/npu/cap8-cpu local/npu/fp16-capture local/npu/delta-fp16.csv
+python3 scripts/npu/run.py ar9 --layout --width 8 --tokens 9 --cases sequence
+python3 scripts/npu/run.py expert-probe --target resident --layout --math fp16 --strict --sampling --experts --trace --cases sequence --width 8 --tokens 9 --mode draft-tidar-sf
+python3 scripts/npu/run.py res-draft-tidar --target resident --layout --legacy --math fp16 --mode draft-tidar --trace --cases sequence --width 8 --tokens 9
+python3 scripts/npu/run.py res-draft-tidar-sf --target resident --layout --legacy --math fp16 --mode draft-tidar-sf --trace --cases sequence --width 8 --tokens 9
+python3 scripts/npu/run.py reject --target block --strict --layout --math fp16 --cases sequence --width 8 --tokens 2
+```
+
+Run `python3 scripts/npu/accuracy.py` and `python3 scripts/npu/evidence.py` from the repository root to regenerate the summaries from the named local trials. Review changes before publishing. Run `python3 -m unittest discover -s tests` for offline checks. Keep diagnostic binaries and private logs under ignored local/npu. Removing the isolated build from the library path restores the original runtime.
