@@ -144,6 +144,10 @@ def trial(args, out):
     if args.layout:
         # The model library is shadowed for this process only.
         layout = ROOT/"local/npu"/("legacy" if args.legacy else ("cca" if args.cca else "layout"))
+        if args.cca_shaped:
+            layout=ROOT/'local/npu/cca-shaped'
+        if args.top1:
+            layout=ROOT/'local/npu/top1'
         if not (layout/"libllama.so.1").is_file():
             raise FileNotFoundError(layout)
         env["LD_LIBRARY_PATH"] = str(layout)+":"+env.get("LD_LIBRARY_PATH",str(ROOT/"build/bin"))
@@ -267,7 +271,13 @@ def main():
     p.add_argument('--state',action='store_true',help='read persistent KV and recurrent buffers after completed graphs')
     p.add_argument('--qkv',action='store_true',help='short HVX Q/K/V input projections only')
     p.add_argument('--maps',action='store_true',help='collect private mapping events with a trace')
+    p.add_argument('--top1',action='store_true',help='experimental direct expert argmax')
+    p.add_argument('--cca-shaped',action='store_true',help='preserve CCA add ranks in the paired graph')
     a=p.parse_args()
+    if a.cca_shaped and (a.cca or a.top1 or a.legacy or not a.layout or a.serve):
+        p.error('shaped CCA needs a standalone layout trial')
+    if a.top1 and (a.legacy or a.cca or not a.layout or a.serve or a.routes):
+        p.error('top1 requires its own experimental layout')
     if a.maps and (not a.trace or a.target=='cpu' or a.serve):
         p.error('mapping diagnostics require a traced device trial')
     if a.state and a.routes:
@@ -316,7 +326,7 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
     (out/'config.json').write_text(json.dumps(vars(a),indent=2))
     # Only the guarded child runs the model.
-    cmd=[sys.executable,str(GUARD),'--monitor-memory','--stop-c','75','--growth-gib','3','--seconds','120' if (a.state or a.maps or a.cca) else '1800',
+    cmd=[sys.executable,str(GUARD),'--monitor-memory','--stop-c','75','--growth-gib','3','--seconds','120' if (a.state or a.maps or a.cca or a.top1 or a.cca_shaped) else '1800',
          '--','taskset','-c',CORES[a.cores][0],sys.executable,'-c',
          'from scripts.npu.run import *; d=Path(sys.argv[1]); trial(argparse.Namespace(**json.loads((d/"config.json").read_text())),d)',str(out)]
     with (out/'guard.log').open('x') as log:

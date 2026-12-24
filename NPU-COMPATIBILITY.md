@@ -89,3 +89,9 @@ The [standard state probe](results/npu/states.csv) compares the latest committed
 All 160 comparisons at length 29 matched exactly. At 35 and 39 all four buffers differed starting at layer zero. At 39 the relative L2 errors for K, V, r and s at layer zero were 0.000872, 0.004781, 0.001248 and 0.009526. These are comparisons between ordinary and two-forward Hexagon paths. They do not establish which values are closer to CPU.
 
 A [Q/K/V-only HVX experiment](results/npu/states-qkv.csv) changed the short input projections while leaving the 29-token prefill eligible for HMX. At length 39 the layer-zero errors fell to 0.000557, 0.002746, 0.000675 and 0.005159. Final-layer V error rose from 0.009487 to 0.010394. Both experiments reproduced the original token-11 disagreement and the same draft acceptance. This isolates sensitivity to projection dispatch without establishing a rollback bug or a fix.
+
+## Short graph validation
+
+The paired CCA prototype with one-dimensional views produced F32 output for the batched product and changed raw sequence token 11 from 3729 to 236743. Keeping the tap views at 128 × 1 × 10 restored F16 product output and the original sequence through EOS. The two changes covary, so the experiment cannot isolate rounding as the sole cause. JSON, repeat and long still differ from CPU. Direct expert ARGMAX retained all eight two-forward disagreements. See the [comparison table](NPU-BENCHMARKS.md#short-functional-checks).
+
+The [standalone fixture](NPU-ARCHITECTURE.md#direct-greedy-verification-fixture) passed all eight prefix lengths. The diagnostic checks the exact positive-cycle event counts for the pinned build and rejects incomplete profiles.

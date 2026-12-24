@@ -88,3 +88,11 @@ python3 scripts/npu/recovery.py
 
 - [x] Check the [KV and recurrent state](NPU-COMPATIBILITY.md#persistent-attention-and-convolution-state) at positions 29, 35 and 39. Prefill endpoints match. Later differences start at layer zero. Preferring HVX for short Q/K/V projections alone did not correct token 11.
 - [x] Trace [logical FastRPC mappings](results/npu/mapping.json) during two uncached requests. The previously failing 1,042,284,544-byte mapping succeeded. All ten unpinned mappings showed corresponding unmap events. One pinned 8,347,648-byte allocation had no explicit unmap event. Module references returned to zero. The peak sum of logged live mappings was 7,170,121,728 bytes. This does not measure physical RAM or establish cleanup after abnormal exit.
+- [x] Replace the 16-way expert sort with direct ARGMAX in an isolated build. All 14 requests matched standard two-forward TiDAR. Six matched CPU. The separate skip decision remains in place.
+- [x] Test both paired convolution graphs. The rank-preserving variant matched standard autoregressive output on 14/14 requests and CPU on 11/14. Leave the flat variant disabled.
+- [x] Reuse one standalone graph and allocation for eight acceptance lengths. Check every draft ID, negative expert scores, tied maxima and neighboring high token IDs.
+- [x] Record [quantized dispatch and fused Markov counts](results/npu/short-checks.json). These probes use existing DSP kernels.
+- [x] Package the [short tests](NPU-PLAN.md#short-device-checks) and an offline evidence checker.
+- [ ] Integrate the greedy prefix result with live sampling and state rollback. Verify the full vocabulary, EOS and variable draft lengths before enabling it.
+- [ ] Keep upstream proposals separate. The CCA graph needs intermediate agreement with the original graph. The router needs broader tie tests and a matched timing comparison. No new upstream pull request was submitted.
+- [ ] Full standalone model execution, independent zero-fallback audit, sustained throughput and energy per token remain open.

@@ -1,0 +1,122 @@
+{
+  "cca-raw-check": {
+    "differences_vs_control": [
+      "sequence"
+    ],
+    "events": {
+      "MUL_MAT hmx-flat f32": 40,
+      "MUL_MAT hmx-tiled f32": 39,
+      "MUL_MAT hmx-tiled q4_K": 40,
+      "MUL_MAT hvx-flat f32": 560,
+      "MUL_MAT hvx-tiled f32": 561,
+      "MUL_MAT hvx-tiled q4_K": 560,
+      "MUL_MAT hvx-tiled q6_K": 295,
+      "MUL_MAT+ADD hmx-flat f32": 40,
+      "MUL_MAT+ADD hmx-tiled f32": 78,
+      "MUL_MAT+ADD hvx-tiled f32": 1122,
+      "MUL_MAT+ADD+RMS_NORM+MUL hmx-tiled+norm f32": 39,
+      "MUL_MAT+ADD+RMS_NORM+MUL hvx-tiled+norm f32": 561,
+      "MUL_MAT_ID hmx-tiled q4_K": 59,
+      "MUL_MAT_ID hmx-tiled q6_K": 19,
+      "MUL_MAT_ID hvx-tiled q4_K": 841,
+      "MUL_MAT_ID hvx-tiled q6_K": 281,
+      "MUL_MAT_NX hmx-tiled+norm q4_K": 40,
+      "MUL_MAT_NX hvx-tiled q4_K": 280,
+      "MUL_MAT_NX hvx-tiled+norm q4_K": 280,
+      "paired_cca f32 x f16 -> f32": 560
+    }
+  },
+  "cca-shaped-check": {
+    "differences_vs_control": [],
+    "events": {
+      "MUL_MAT hmx-flat f32": 40,
+      "MUL_MAT hmx-tiled f32": 39,
+      "MUL_MAT hmx-tiled q4_K": 40,
+      "MUL_MAT hvx-flat f32": 440,
+      "MUL_MAT hvx-tiled f32": 441,
+      "MUL_MAT hvx-tiled q4_K": 440,
+      "MUL_MAT hvx-tiled q6_K": 232,
+      "MUL_MAT+ADD hmx-flat f32": 40,
+      "MUL_MAT+ADD hmx-tiled f32": 78,
+      "MUL_MAT+ADD hvx-tiled f32": 882,
+      "MUL_MAT+ADD+RMS_NORM+MUL hmx-tiled+norm f32": 39,
+      "MUL_MAT+ADD+RMS_NORM+MUL hvx-tiled+norm f32": 441,
+      "MUL_MAT_ID hmx-tiled q4_K": 59,
+      "MUL_MAT_ID hmx-tiled q6_K": 19,
+      "MUL_MAT_ID hvx-tiled q4_K": 661,
+      "MUL_MAT_ID hvx-tiled q6_K": 221,
+      "MUL_MAT_NX hmx-tiled+norm q4_K": 40,
+      "MUL_MAT_NX hvx-tiled q4_K": 220,
+      "MUL_MAT_NX hvx-tiled+norm q4_K": 220,
+      "paired_cca f32 x f16 -> f16": 440
+    }
+  },
+  "fixture": {
+    "boundaries": 8,
+    "buffer_bytes": 2701696,
+    "nodes": 134,
+    "timed_events": {
+      "ARGMAX": 64,
+      "CONCAT": 48,
+      "CPY": 96,
+      "CUMSUM": 16,
+      "GET_ROWS": 128,
+      "MUL_MAT": 8,
+      "MUL_MAT+ADD": 56,
+      "OPBATCH": 8,
+      "SCALE": 16,
+      "SQR": 16,
+      "STEP": 16,
+      "SUB": 16,
+      "SUM_ROWS": 16,
+      "TOP_K": 8
+    }
+  },
+  "suite_size": 14,
+  "top1-check": {
+    "differences_vs_control": [],
+    "events": {
+      "MUL_MAT hmx-flat f32": 280,
+      "MUL_MAT hmx-tiled f32": 240,
+      "MUL_MAT hmx-tiled q4_K": 240,
+      "MUL_MAT hmx-tiled q6_K": 2,
+      "MUL_MAT hmx-tiled q8_0": 3,
+      "MUL_MAT hvx-tiled f32": 120,
+      "MUL_MAT hvx-tiled q4_K": 40,
+      "MUL_MAT hvx-tiled q6_K": 22,
+      "MUL_MAT+ADD hmx-flat f32": 280,
+      "MUL_MAT+ADD hmx-tiled f32": 480,
+      "MUL_MAT+ADD hvx-flat f16": 21,
+      "MUL_MAT+ADD+RMS_NORM+MUL hmx-tiled+norm f32": 240,
+      "MUL_MAT+RMS_NORM+MUL hvx-tiled+norm f32": 40,
+      "MUL_MAT_ID hmx-tiled q4_K": 360,
+      "MUL_MAT_ID hmx-tiled q6_K": 120,
+      "MUL_MAT_ID hvx-tiled q4_K": 60,
+      "MUL_MAT_ID hvx-tiled q6_K": 20,
+      "MUL_MAT_NX hmx-tiled+norm q4_K": 240,
+      "MUL_MAT_NX hvx-tiled q4_K": 20,
+      "MUL_MAT_NX hvx-tiled+norm q4_K": 20,
+      "expert_argmax": 280
+    }
+  },
+  "top1_suite": {
+    "size": 14,
+    "vs_cpu": [
+      "sequence",
+      "json",
+      "sequence",
+      "sequence",
+      "sequence",
+      "sequence",
+      "repeat",
+      "long"
+    ],
+    "vs_standard": []
+  },
+  "vs_cpu": [
+    "json",
+    "repeat",
+    "long"
+  ],
+  "vs_standard": []
+}

@@ -16,3 +16,7 @@ The pinned backend itself attempted the same mapping a second time after 100 ms.
 The immediately preceding negative sampler test deliberately caused exit 78. A connection to the subsequent mapping failure is unproven. Inspect device address-space usage, PRIME mapping lifetime, session teardown after early exit and allocation history before resuming. Start with an isolated small-buffer diagnostic when hardware work resumes. A zero module reference count cannot exclude stale resources.
 
 A separate CPU full-model comparison was stopped on memory pressure at 10.57% before generation. It was not repeated. The independent small CPU graph matched all 5,120 synthetic outputs. Do not infer model-level accuracy, DSP support or timing from the synthetic test.
+
+## After the short checks
+
+The paired graph now runs after reboot. The mapping failure remains historical evidence. The highest priority is still the first incremental state difference at layer zero. Compare identical input rows through the original convolution and attention path, preserving fused output types and checking whether the same row changes with batch width. Keep the rank-preserving variant isolated until the intermediate tensors agree. Live TiDAR acceptance still uses host control.

@@ -88,7 +88,7 @@ python3 scripts/npu/smoke.py none --reject-sampling
 
 ## Offline convolution control
 
-The [hardware stop](NPU-BLOCKERS.md#hardware-stop-on-23-december-2026) occurred before the experimental CCA graph ran. Only the synthetic control has passed for this variant. It links the CPU backend directly, needs no weights and never opens a DSP session. Use the build guard defined above.
+The [hardware stop](NPU-BLOCKERS.md#hardware-stop-on-23-december-2026) occurred before the experimental CCA graph ran. The later guarded device checks are described below. The synthetic control links the CPU backend directly, needs no weights and never opens a DSP session. Use the build guard defined above.
 
 ```bash
 guard_build python3 scripts/npu/layout.py --cca
@@ -159,3 +159,21 @@ python3 scripts/npu/states.py
 python3 scripts/npu/run.py map-standard --maps --trace --target resident --layout --math fp16 --strict --sampling --cases sequence --width 8 --tokens 9 --repeat 2
 python3 scripts/npu/mapping.py
 ```
+
+## Short device checks
+
+Use the existing pinned build, guarded build helper and single-attempt standard plugin. Run each command separately and inspect the result and module references before the next trial. Stop on any failure. The diagnostic model runs below have a 120-second guard and the standalone probe has a 90-second guard. Use fresh result labels for new experiments.
+
+```bash
+guard_build python3 scripts/npu/layout.py --top1
+guard_build python3 scripts/npu/layout.py --cca-shaped
+base=(--target resident --strict --layout --math fp16 --sampling)
+probe=(--trace --raw-sequence --tokens 15)
+python3 scripts/npu/run.py top1-check "${base[@]}" "${probe[@]}" --mode draft-tidar --top1
+python3 scripts/npu/run.py top1-suite "${base[@]}" --raw --mode draft-tidar --top1
+python3 scripts/npu/run.py cca-shaped-check "${base[@]}" "${probe[@]}" --mode none --cca-shaped
+python3 scripts/npu/run.py cca-shaped-suite "${base[@]}" --raw --mode none --cca-shaped
+scripts/npu/verify.sh
+```
+
+The standalone check extracts the chain builder from the local checkout into a private build directory. The offline test command is `python3 -m unittest discover -s tests`. To regenerate [aggregate results](results/npu/short-checks.json) from the original named trials, use `python3 -m scripts.npu.short_report local/npu/verify.XXXXXX/run.log` with the directory printed by the launcher. The reducer also requires the archived flat CCA probe, CPU suite and standard mode controls.

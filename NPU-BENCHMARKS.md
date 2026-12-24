@@ -53,3 +53,14 @@ In the single-forward probe all 480 expert operations changed from HMX to HVX wi
 Both sides used 128-token microbatches, context checkpoints disabled, four cores, greedy requests and the original weights. CPU sampled on the host. Strict device trials used backend selection. The reference itself matched 11/14 archived CPU outputs. The archive used different server settings. These comparisons test exact reproducibility, not answer quality.
 
 Standard ordinary diverged on JSON at token 4, repetition at 6 and the long prompt at 2. The alternate solver also diverged on prose at 1. Both TiDAR modes differed from ordinary at token 11 for five limits of the sequence prompt. These five are one shared failure boundary. The short chat benchmark misses it. Neither solver passes the raw gate.
+
+## Short functional checks
+
+| Isolated change | Control | Exact token and stop matches | CPU matches | Guard elapsed | Peak sampled temperature |
+|---|---|---:|---:|---:|---:|
+| Direct expert ARGMAX | Standard two-forward TiDAR | 14/14 | 6/14 | 47.64 s | 43.2 °C |
+| Paired CCA with original add ranks | Standard autoregressive | 14/14 | 11/14 | 25.02 s | 41.8 °C |
+
+These are separate workloads. Times include startup and shutdown. Both ended with zero FastRPC module references. The standalone verification fixture took 0.20 s under the guard with a 41.8 °C sampled peak. AC operation with a full battery and no exposed powercap energy counter provided no reliable joules per token. No sustained test was attempted.
+
+The [profile summaries](results/npu/short-checks.json) cover separate instrumented sequence probes. The router trial recorded 280 direct 16-way selections, 360 HMX and 60 HVX Q4_K expert calls, 120 HMX and 20 HVX Q6_K expert calls, three HMX Q8_0 products and 21 fused HVX F16 multiply-adds. The shaped convolution trial recorded 440 paired HVX products over 11 incremental steps in 40 blocks. These counts establish dispatch for those shapes. They do not establish a speedup.
