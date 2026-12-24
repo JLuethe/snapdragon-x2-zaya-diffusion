@@ -1,0 +1,12 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1573 +1573,2 @@
+-        int64_t num_rows_per_vec_dot = vec_dot_num_rows;
++        // Match one-token decode when verifying multiple draft positions.
++        int64_t num_rows_per_vec_dot = 1;
+--- a/ggml/src/ggml-cpu/ops.cpp
++++ b/ggml/src/ggml-cpu/ops.cpp
+@@ -9621 +9621,2 @@
+-    const bool use_ref = params->use_ref;
++    // Keep the same attention reduction order for one and many queries.
++    const bool use_ref = true;

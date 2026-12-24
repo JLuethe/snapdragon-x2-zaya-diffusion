@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Use the alternate CPU backend for this one server process only.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+backend="$root/local/consistent"
+if [[ ! -f "$backend/libggml-cpu.so.1" ]]; then
+    echo "Run scripts/build-consistent.sh before starting this server." >&2
+    exit 1
+fi
+export LD_LIBRARY_PATH="$backend:$root/build/bin${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$root/build/bin/llama-server" "$@" --no-repack

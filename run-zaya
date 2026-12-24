@@ -2,10 +2,19 @@
 # Local A16 launcher. Reuse the lab guard when installed alongside this repo.
 set -euo pipefail
 cd "$(dirname "$0")"
-mode=${1:-none}
+server=build/bin/llama-server
+if [[ ${1:-} == --consistent ]]; then
+    server=scripts/consistent-server
+    shift
+fi
+mode=${1-none}
+if (( $# > 1 )); then
+    echo "Expected a single decoding mode." >&2
+    exit 2
+fi
 case "$mode" in
     none|draft-tidar|draft-tidar-sf) ;;
-    *) echo "Usage: ./run-zaya [none|draft-tidar|draft-tidar-sf]" >&2; exit 2 ;;
+    *) echo "Usage: ./run-zaya [--consistent] [none|draft-tidar|draft-tidar-sf]" >&2; exit 2 ;;
 esac
 model=models/ZAYA1.5-8B-Diffusion-TiDAR-Q4_K_M.gguf
 if [[ ! -x build/bin/llama-server || ! -f "$model" ]]; then
@@ -18,5 +27,5 @@ if [[ ! -f "$guard" ]]; then
     exit 1
 fi
 exec python3 "$guard" --monitor-memory --stop-c 75 --growth-gib 1 --seconds 7200 -- \
-    taskset -c 0-3 build/bin/llama-server -m "$model" -t 4 -tb 4 -ngl 0 \
+    taskset -c 0-3 "$server" -m "$model" -t 4 -tb 4 -ngl 0 \
     -np 1 -c 4096 --host 127.0.0.1 --port 8080 --spec-type "$mode" --spec-draft-n-max 7

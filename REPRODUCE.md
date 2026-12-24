@@ -83,3 +83,48 @@ hf download Zyphra/ZAYA1.5-8B-Diffusion tokenizer.json chat_template.jinja --rev
 guard_a16 python3 scripts/compare.py models/ZAYA1.5-8B-Diffusion-TiDAR-BF16.gguf local/bf16-chat --chat --no-repack
 python3 scripts/report.py local/bf16-chat
 ```
+
+## Check raw BF16 completions
+
+Use the same guard and thread placement as above. Leave repacking disabled to limit memory use. The long prompt alone took about four minutes in the ordinary run. The driver allows 900 seconds per request.
+
+```sh
+bf16=models/ZAYA1.5-8B-Diffusion-TiDAR-BF16.gguf
+guard_a16 python3 scripts/compare.py "$bf16" local/bf16-full --full --no-repack
+python3 scripts/report.py local/bf16-full --check-full
+```
+
+To repeat just the long prompt after building the optional backend below, run the following. This three-mode check has its own ordinary baseline. For an interrupted suite, `--full --start-at 13` runs requests 13 and 14 in a fresh directory. Only combine runs after checking their model, settings, prompts and request order.
+
+```sh
+guard_a16 python3 scripts/compare.py "$bf16" local/bf16-long --long-only --server scripts/consistent-server
+python3 scripts/report.py local/bf16-long
+```
+
+## Compare Q4_K_M with consistent CPU kernels
+
+Build the pinned server first. The following requires GNU patch and the pinned git checkout at `local/llama`. The build script extracts a fresh copy under `local/` and builds a separate CPU library. The wrapper loads that library for one server process and disables weight repacking. Repeat the build after changing the runtime.
+
+```sh
+model=models/ZAYA1.5-8B-Diffusion-TiDAR-Q4_K_M.gguf
+guard_a16 scripts/build-consistent.sh
+guard_a16 python3 scripts/compare.py "$model" local/consistent-raw --server scripts/consistent-server --full
+python3 scripts/report.py local/consistent-raw --check-full
+guard_a16 python3 scripts/compare.py "$model" local/consistent-chat --server scripts/consistent-server --chat
+python3 scripts/report.py local/consistent-chat
+```
+
+On the prepared A16, use `./run-zaya --consistent` for the matching ordinary baseline and `./run-zaya --consistent draft-tidar-sf` or `./run-zaya --consistent draft-tidar` for speculation. Omit `--consistent` to restore the stock path. Compare results within each configuration.
+
+### Replay a fixed prefix
+
+This probe restores the prompt state before each trial and feeds the original ordinary token IDs in groups of 1, 2, 4, 8 or 16. It scores each position up to the first original difference without drafting or rolling back rejected tokens. The CSV reports the largest absolute change across the vocabulary against width 1 for the same backend and prefix. Positions start at 1. The ordinary and TiDAR ID columns track the original disagreement at the target position. Server prompt batching can differ from this standalone probe.
+
+```sh
+python3 scripts/replay_cases.py > local/replay-input
+guard_a16 c++ -std=c++17 -O1 scripts/replay.cpp -Ilocal/llama/include -Ilocal/llama/ggml/include \
+    -Lbuild/bin -Wl,-rpath,"$PWD/build/bin" -lllama -lggml -lggml-base -o local/replay
+guard_a16 local/replay "$model" local/replay-input repack > local/stock.csv
+guard_a16 env LD_LIBRARY_PATH="$PWD/local/consistent:$PWD/build/bin" \
+    local/replay "$model" local/replay-input plain > local/consistent.csv
+```
