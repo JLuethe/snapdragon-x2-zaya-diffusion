@@ -164,10 +164,25 @@ def transitions(before,after):
                                and isinstance(before[k],int) and after[k]<before[k]))
 
 
+def drafts(run,mode):
+    proposed=accepted=0
+    for r in run:
+        n=r['timing'].get('draft_n',0)
+        a=r['timing'].get('draft_n_accepted',0)
+        if not 0<=a<=n or (mode=='none' and n):
+            raise ValueError('invalid draft counts')
+        proposed+=n
+        accepted+=a
+    if mode!='none' and not proposed:
+        raise ValueError('no speculative execution recorded')
+    return dict(proposed=proposed,accepted=accepted) if proposed else {}
+
+
 def probe(name):
     folder=BASE/name
     config=json.loads((folder/'config.json').read_text())
     run=check(name)
+    counts=drafts(run,config['mode'])
     roles=config.get('fused_roles','qkv') if config['fused_layers'] else ''
     if config['fused_layers'] and (roles not in ('qkv','qk','v','q','k','qv','kv')
                                   or config['fused_layers'] not in (1,4,10,20,40)):
@@ -175,7 +190,7 @@ def probe(name):
     if config.get('raw'):
         score=regression(run,rows('raw-cpu'))
         changes=transitions(historical(config['mode']),score['first_delta'])
-        return dict(mode=config['mode'],roles=roles,layers=config['fused_layers'] or 0,profiled_calls=None,
+        return dict(**counts,mode=config['mode'],roles=roles,layers=config['fused_layers'] or 0,profiled_calls=None,
                     small_buffers=config['small_buffers'],vs_archive=changes,**score)
     expected=CASES if config['fused_probe'] else [('sequence',15)] if config.get('raw_sequence') else []
     if not expected or [(r['case'],r['limit']) for r in run]!=expected:
@@ -191,7 +206,7 @@ def probe(name):
     for r in run:
         control=min((c for c in ref if c['case']==r['case'] and c['limit']>=r['limit']),key=lambda c:c['limit'])
         differences[r['case']]=mismatch(r,control)
-    return dict(mode=config['mode'],roles=roles,layers=layers,profiled_calls=sum(timed.values()),
+    return dict(**counts,mode=config['mode'],roles=roles,layers=layers,profiled_calls=sum(timed.values()),
                 small_buffers=config['small_buffers'],first_delta=differences)
 
 

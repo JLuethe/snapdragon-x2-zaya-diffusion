@@ -6,7 +6,9 @@
 - [x] Verify nine isolated layer-zero projections and inspect all 120 weight layouts.
 - [x] Build opt-in staged dispatch and compare the scorer against archived failures.
 - [x] Recover a clean full-model control and measure live layer zero. Q/K retained 11/14 autoregressive matches. Q/K/V dropped to 6/14.
-- [ ] Gate 4, 10, 20 and 40 layers on device profiles and raw predictions in each mode.
+- [x] Profile two-forward TiDAR through 1, 4, 10, 20 and 40 layers. Verify 12/14 exact requests with both four and forty layers.
+- [ ] Resolve JSON and long-prompt differences and the ordinary sequence regression before promoting a candidate.
+- [ ] Gate single-forward TiDAR independently.
 
 ## Baseline and attribution
 

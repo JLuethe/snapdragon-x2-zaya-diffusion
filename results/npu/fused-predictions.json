@@ -185,6 +185,8 @@
     }
   },
   {
+    "proposed": 61,
+    "accepted": 13,
     "mode": "draft-tidar",
     "roles": "",
     "layers": 0,
@@ -198,6 +200,8 @@
     }
   },
   {
+    "proposed": 60,
+    "accepted": 14,
     "mode": "draft-tidar",
     "roles": "qkv",
     "layers": 1,
@@ -211,6 +215,8 @@
     }
   },
   {
+    "proposed": 60,
+    "accepted": 12,
     "mode": "draft-tidar",
     "roles": "qkv",
     "layers": 4,
@@ -221,6 +227,186 @@
       "json": 2,
       "repeat": 0,
       "long": 5
+    }
+  },
+  {
+    "proposed": 1024,
+    "accepted": 242,
+    "mode": "draft-tidar",
+    "roles": "",
+    "layers": 0,
+    "profiled_calls": null,
+    "small_buffers": false,
+    "vs_archive": {
+      "recovered": [],
+      "regressed": [],
+      "unresolved": [
+        "json-32",
+        "long-48",
+        "repeat-48",
+        "sequence-128",
+        "sequence-15",
+        "sequence-16",
+        "sequence-17",
+        "sequence-32"
+      ],
+      "earlier": []
+    },
+    "matches": 6,
+    "first_delta": {
+      "sequence-32": 11,
+      "json-32": 4,
+      "sequence-15": 11,
+      "sequence-16": 11,
+      "sequence-17": 11,
+      "sequence-128": 11,
+      "repeat-48": 6,
+      "long-48": 5
+    }
+  },
+  {
+    "proposed": 874,
+    "accepted": 183,
+    "mode": "draft-tidar",
+    "roles": "qkv",
+    "layers": 4,
+    "profiled_calls": null,
+    "small_buffers": false,
+    "vs_archive": {
+      "recovered": [
+        "repeat-48",
+        "sequence-128",
+        "sequence-15",
+        "sequence-16",
+        "sequence-17",
+        "sequence-32"
+      ],
+      "regressed": [],
+      "unresolved": [
+        "json-32",
+        "long-48"
+      ],
+      "earlier": [
+        "json-32"
+      ]
+    },
+    "matches": 12,
+    "first_delta": {
+      "json-32": 2,
+      "long-48": 5
+    },
+    "vs_control": {
+      "recovered": [
+        "repeat-48",
+        "sequence-128",
+        "sequence-15",
+        "sequence-16",
+        "sequence-17",
+        "sequence-32"
+      ],
+      "regressed": [],
+      "unresolved": [
+        "json-32",
+        "long-48"
+      ],
+      "earlier": [
+        "json-32"
+      ]
+    }
+  },
+  {
+    "proposed": 60,
+    "accepted": 11,
+    "mode": "draft-tidar",
+    "roles": "qkv",
+    "layers": 10,
+    "profiled_calls": 1560,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 0,
+      "json": 4,
+      "repeat": 0,
+      "long": 5
+    }
+  },
+  {
+    "proposed": 57,
+    "accepted": 12,
+    "mode": "draft-tidar",
+    "roles": "qkv",
+    "layers": 20,
+    "profiled_calls": 3000,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 0,
+      "json": 1,
+      "repeat": 0,
+      "long": 5
+    }
+  },
+  {
+    "proposed": 57,
+    "accepted": 12,
+    "mode": "draft-tidar",
+    "roles": "qkv",
+    "layers": 40,
+    "profiled_calls": 6000,
+    "small_buffers": false,
+    "first_delta": {
+      "sequence": 0,
+      "json": 1,
+      "repeat": 0,
+      "long": 5
+    }
+  },
+  {
+    "proposed": 785,
+    "accepted": 197,
+    "mode": "draft-tidar",
+    "roles": "qkv",
+    "layers": 40,
+    "profiled_calls": null,
+    "small_buffers": false,
+    "vs_archive": {
+      "recovered": [
+        "repeat-48",
+        "sequence-128",
+        "sequence-15",
+        "sequence-16",
+        "sequence-17",
+        "sequence-32"
+      ],
+      "regressed": [],
+      "unresolved": [
+        "json-32",
+        "long-48"
+      ],
+      "earlier": [
+        "json-32"
+      ]
+    },
+    "matches": 12,
+    "first_delta": {
+      "json-32": 1,
+      "long-48": 5
+    },
+    "vs_control": {
+      "recovered": [
+        "repeat-48",
+        "sequence-128",
+        "sequence-15",
+        "sequence-16",
+        "sequence-17",
+        "sequence-32"
+      ],
+      "regressed": [],
+      "unresolved": [
+        "json-32",
+        "long-48"
+      ],
+      "earlier": [
+        "json-32"
+      ]
     }
   }
 ]

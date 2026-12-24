@@ -4,6 +4,25 @@
 
 [Aggregate errors](results/npu/fused-isolated.json) · [HVX source](scripts/npu/fused-qkv.inc) · [Earlier arithmetic experiments](NPU-LAYER0.md)
 
+## Two-forward TiDAR
+
+**All 120 Q/K/V projections dispatched through the custom path in a live 40-layer trace.** Every layer and role had 50 timed HTP0 events. The four prompts exercised widths 1 through 9, 16, 25, 29, 32 and 128. This establishes custom projection execution for those graphs. It does not certify zero CPU fallback across the model or correct final predictions.
+
+The table shows first differing token positions on four short requests. A check indicates agreement through that probe's end. Separate 14-request runs cover the full token limits and EOS. Every row uses ordinary weight packing. A layer count of zero denotes the standard control.
+
+| Layers | Timed custom projections | Sequence (15) | JSON (6) | Repeat (8) | Long (7) |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 11 | 4 | 6 | 5 |
+| 1 | 156 | 11 | 4 | ✓ | 5 |
+| 4 | 612 | ✓ | 2 | ✓ | 5 |
+| 10 | 1,560 | ✓ | 4 | ✓ | 5 |
+| 20 | 3,000 | ✓ | 1 | ✓ | 5 |
+| 40 | 6,000 | ✓ | 1 | ✓ | 5 |
+
+The four-layer and forty-layer candidates each recovered all five failing sequence limits and repeat-48, moving from 6/14 to 12/14. JSON diverged earlier at tokens 2 and 1 respectively. Long remained unresolved at token 5. Candidates advanced only in this mode when they retained previously matching probes. The earlier JSON divergence remains a risk even though JSON already failed. No candidate replaces a default.
+
+The control accepted 242 of 1,024 draft tokens. The four-layer and forty-layer trials accepted 183/874 and 197/785 respectively. Different generated histories and stopping points change draft totals. These are observations from the accuracy runs. No speedup claim follows.
+
 ## Live autoregressive results
 
 [Timed calls and request-level comparisons](results/npu/fused-predictions.json) are from separate traced and untraced trials. The 15-token sequence probe stopped at EOS on the control and Q/K candidate. Full suites compared uncached greedy token IDs and stopping reasons.

@@ -110,3 +110,14 @@ class FusedTests(unittest.TestCase):
                 report.compare_controls([wrong,candidate])
         report.compare_controls([candidate,base])
         self.assertEqual(candidate['vs_control']['recovered'],['json-32'])
+
+    def test_draft_evidence(self):
+        trial=[dict(timing={}),dict(timing=dict(draft_n=7,draft_n_accepted=2))]
+        self.assertEqual(report.drafts(trial,'draft-tidar'),dict(proposed=7,accepted=2))
+        with self.assertRaises(ValueError):
+            report.drafts(trial[:1],'draft-tidar-sf')
+        with self.assertRaises(ValueError):
+            report.drafts(trial,'none')
+        trial[1]['timing']['draft_n_accepted']=8
+        with self.assertRaises(ValueError):
+            report.drafts(trial,'draft-tidar')
