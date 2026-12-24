@@ -1,6 +1,6 @@
 # Short numerical checks on Hexagon v81
 
-The [release gate](NPU-CORRECTNESS.md) remains **23/42** on the archived matched controls. The new experiments isolate an early arithmetic difference and test live rollback. Neither precision policy improved the full ordinary suite. The public launcher, weights and reference tokens are unchanged.
+The [release gate](NPU-CORRECTNESS.md) remains **23/42** on the archived matched controls. The experiments below isolate an early arithmetic difference and test live rollback. Neither precision policy improved the full ordinary suite. The [later fused projection experiment](NPU-FUSED.md) reached 12/14 in each TiDAR mode. The four-layer two-forward candidate is available through the opt-in terminal chat launcher. The standard defaults, weights and reference tokens are unchanged.
 
 ## Long prompt and the first operation
 

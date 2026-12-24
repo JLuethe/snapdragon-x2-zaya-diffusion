@@ -51,15 +51,21 @@ On BF16, both TiDAR modes accepted drafts and matched the BF16 baseline on the s
 
 ## Snapdragon X2 NPU results · 23 December 2026
 
-Short Q4_K_M hardware traces recorded work in all 40 transformer blocks and greedy token selection on Hexagon v81. **Full NPU-only inference remains experimental.** The server still compares draft tokens on the host, and some outputs differ from CPU.
+**Both TiDAR modes matched ordinary CPU decoding on 12 of 14 requests with custom Hexagon projections across 40 layers.** The standard Hexagon runtime matched 6 of 14 in each mode. The experiment changes the runtime and uses the published Q4_K_M file unchanged.
 
-| Hexagon decoding mode | Exact matches against ordinary CPU decoding |
-|---|---:|
-| Ordinary | 11 of 14 |
-| Two-forward TiDAR | 6 of 14 |
-| Single-forward TiDAR | 6 of 14 |
+| Decoding mode | Standard Hexagon | Custom Q/K/V projections | Layers with custom projections |
+|---|---:|---:|---:|
+| Ordinary | 11/14 | 6/14 | First layer only |
+| Two-forward TiDAR | 6/14 | 12/14 | First 4 or all 40 |
+| Single-forward TiDAR | 6/14 | 12/14 | All 40 |
 
-These are [raw completion checks](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion/blob/main/NPU-BENCHMARKS.md#raw-completion-regression-gate) against a fresh CPU reference under matched settings. They measure token agreement. The separate CPU tests compare decoding modes within each file.
+Each match requires identical output tokens and stopping reason. The two 40-layer candidates recovered five sequence lengths and one repetition request. JSON diverged at token 1 and the long prompt at token 5. Ordinary decoding regressed with all three custom projections in layer zero, so we stopped expanding that configuration. These checks measure agreement on a small suite. They do not establish general answer quality.
+
+The custom HVX kernel rounds activations and multiplies them by the original quantized weights in one operation per projection. It uses 720 KiB of explicit scratch space instead of materializing 24 MiB of intermediate tensors in the earlier diagnostic. Total memory savings remain unmeasured. Separate 40-layer traces confirmed 6,000 timed custom calls in two-forward TiDAR and 4,800 in single-forward TiDAR. **Full NPU-only execution remains unverified.** The host still compares draft tokens.
+
+The extra precision cost time. On one 1,801-token prompt, two-forward TiDAR took 7.90 seconds with the standard runtime, 11.35 seconds with four custom layers and 19.63 seconds with forty. Output histories differed. See the [experiment and setup](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion/blob/main/NPU-FUSED.md), [latency observations](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion/blob/main/NPU-BENCHMARKS.md#fused-hvx-projection-checks), [prediction results](https://huggingface.co/Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF/blob/main/results/npu/fused-predictions.json) and [isolated projection errors](https://huggingface.co/Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF/blob/main/results/npu/fused-isolated.json).
+
+**Terminal chat on a prepared Zenbook** uses the four-layer two-forward path. In the GitHub checkout, follow the [paired runtime setup](https://github.com/JLuethe/snapdragon-x2-zaya-diffusion/blob/main/NPU-FUSED.md#terminal-chat) and run `./run-zaya --chat` over SSH. Type `/new` to clear history or `/quit` to stop. The GGUF download alone does not install this runtime. The experimental chat can give incorrect answers even on simple arithmetic.
 
 Two experimental changes preserved all 14 outputs of their respective Hexagon controls. One selects the highest-scoring expert directly. The other computes both convolution taps together while preserving the original tensor shapes for addition.
 

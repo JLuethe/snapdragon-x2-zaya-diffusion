@@ -21,6 +21,8 @@ The table shows first differing token positions on four short requests. A check 
 
 The four-layer and forty-layer candidates each recovered all five failing sequence limits and repeat-48, moving from 6/14 to 12/14. JSON diverged earlier at tokens 2 and 1 respectively. Long remained unresolved at token 5. Candidates advanced only in this mode when they retained previously matching probes. The earlier JSON divergence remains a risk even though JSON already failed. No candidate replaces a default.
 
+A separate manual four-layer run reproduced all four short token streams, stopping reasons and 612 timed projection calls. It accepted 12 of 60 proposed tokens. This repeat covered the short probe only.
+
 The control accepted 242 of 1,024 draft tokens. The four-layer and forty-layer trials accepted 183/874 and 197/785 respectively. Different generated histories and stopping points change draft totals. These are observations from the accuracy runs. No speedup claim follows.
 
 ## Single-forward TiDAR
