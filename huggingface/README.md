@@ -35,7 +35,7 @@ To test two-forward or single-forward decoding, replace `--spec-type none` with 
 
 [![Pip shows how ZAYA checks seven guesses while preparing the next draft on Snapdragon X2.](https://huggingface.co/Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF/resolve/main/graphics/zaya-on-snapdragon.png)](https://huggingface.co/Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF/resolve/main/graphics/zaya-on-snapdragon.png)
 
-Pip’s story takes a turn at “a”. ZAYA keeps three guesses, adds “two” as the fourth token, then uses positions 5 through 11 for the next seven guesses.
+[TiDAR means “Think in Diffusion, Talk in Autoregression.”](https://arxiv.org/abs/2511.08923) In this single-forward example, Pip gets three guesses right. ZAYA replaces “a” with “two” and takes its next seven guesses from positions 5 through 11. The chart compares complete Q4_K_M outputs with ordinary greedy CPU decoding. The green tiles count exact matches, regardless of whether the answers were factually correct.
 
 [Full-size infographic (2880 × 1800)](https://huggingface.co/Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF/resolve/main/graphics/zaya-on-snapdragon.png) · [Printable PDF](https://huggingface.co/Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF/resolve/main/graphics/zaya-on-snapdragon.pdf) · [Editable SVG](https://huggingface.co/Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF/resolve/main/graphics/zaya-on-snapdragon.svg?download=true) · [Pip, our project mascot](https://huggingface.co/Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF/resolve/main/graphics/pip.png)
 

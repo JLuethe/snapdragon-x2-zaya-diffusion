@@ -10,11 +10,13 @@ Start with Q4_K_M and ordinary CPU decoding. Both TiDAR modes matched their resp
 
 ## How ZAYA runs on Snapdragon
 
-[![Pip shows how ZAYA checks seven guesses, prepares 16 blanks for the next draft and runs on Snapdragon X2.](graphics/zaya-on-snapdragon.png)](graphics/zaya-on-snapdragon.png)
+[![Pip illustrates parallel drafting and left-to-right verification. Custom Hexagon projections raised exact matches from 6 to 12 of 14 requests in each TiDAR mode.](graphics/zaya-on-snapdragon.png)](graphics/zaya-on-snapdragon.png)
 
-Pip’s story takes a turn at “a”. ZAYA keeps three guesses, adds “two” as the fourth token, then uses positions 5 through 11 for the next seven guesses.
+[TiDAR means “Think in Diffusion, Talk in Autoregression.”](https://arxiv.org/abs/2511.08923) In this single-forward example, Pip gets three guesses right. ZAYA replaces “a” with “two” and takes its next seven guesses from positions 5 through 11. The chart compares complete Q4_K_M outputs with ordinary greedy CPU decoding. The green tiles count exact matches, regardless of whether the answers were factually correct.
 
 [Full-size infographic (2880 × 1800)](graphics/zaya-on-snapdragon.png) · [Printable PDF](graphics/zaya-on-snapdragon.pdf) · [Editable SVG](graphics/zaya-on-snapdragon.svg) · [Pip, our project mascot](graphics/pip.png) · [Zyphra’s explanation of single-forward decoding](https://www.zyphra.com/our-work/zaya1.5-8b-diffusion)
+
+To rebuild the 16:10 workspace graphic, run `node scripts/workspace.mjs` with librsvg, Adwaita Sans and Liberation Mono installed.
 
 [CPU build and test instructions](REPRODUCE.md) · [Experiment plan](PLAN.md) · [Hugging Face model card](https://huggingface.co/Jpluethe/ZAYA1.5-8B-Diffusion-Snapdragon-X2-GGUF) · [Upstream model](https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion)
 
